@@ -67,4 +67,15 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 正确做法：先查技能、先加载技能、再行动。
 
+## opencode todo 工具映射（opencode 专用，务必执行）
+
+**opencode 侧边栏的 todo 列表由原生 `todowrite` 工具驱动。** 技能工作流中的 todo 抽象指令（"create a todo"、"mark complete in todo list"、"为清单每项建 todo"、"任务状态更新"等）**必须实时映射到 `todowrite` 调用**，否则侧边栏不会更新：
+
+- **创建**：技能要求建立任务清单（如 spec 的 Success Criteria、planning 的任务拆分、br-* 的任务列表）→ 立即调用 `todowrite` 创建全部任务（状态 `pending`）
+- **更新**：每完成一个任务/检查项，或状态变化（`in_progress` / `completed` / `cancelled`）→ **立即**调用 `todowrite` 同步，不拖延、不攒批
+- **标记完成**：任务验收通过后 → 调用 `todowrite` 标记 `completed`；无法完成的任务标记 `cancelled` 并记录原因
+- **规则**：有任务在进行中时，保持恰好一个 `in_progress`；任务推进即更新，禁止"最后统一补"；新任务产生随时追加
+
+**注意**：执行 `todowrite` 是更新侧边栏的唯一途径；技能里出现 todo 相关措辞时，判断为"创建 todo 的意图"并调用工具，而不是只在对话里列出清单。
+
 <!-- fullstack-agent-skills:end -->
