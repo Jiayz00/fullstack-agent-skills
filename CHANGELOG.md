@@ -4,6 +4,22 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.1] - 2026-08-03
+
+### 修复
+- opencode 侧边栏 todo 列表不更新的问题：config/agents-rules.md 增加「opencode todo 工具映射」说明（创建/更新/标记完成须实时调用 todowrite）
+- 回归测试命令跨平台：`npm test` 改为 `node --test`（自动发现测试文件，兼容 Windows）
+- 新增 3 个 opencode todo 映射回归测试（tests/opencode-todo.test.js），测试总数 9 → 12
+
+### 变更
+- docs/USAGE.md 新增 9.4「版本与发布（双轨制）」：日常变更走 PR 流程（不自动发版）；仅显式 release 指令才执行发布；PR 绝不自动 merge，由维护者手动确认
+- 发布说明与维护文档规范更新（AGENTS.md 本机维护说明，不入库）
+
+### 文档
+- 命令与技能说明汉化（16 文件）：13 个 br-* 命令 + 6 个 BuildRail 技能 + config/cursor-rule.mdc 全文中文化
+- 状态机取值（APPROVED/DRAFT/PASS/FAIL 等）保留英文并加中文注释，保持 .buildrail 契约兼容
+- 跨技能锚点同步：`## 范围挑战结果`、`## 风险与权衡取舍（Tradeoff）`（写入端/读取端精确一致，兼容旧英文锚点）
+
 ## [0.1.0] - 2026-08-03
 
 ### 新增
