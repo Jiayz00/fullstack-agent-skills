@@ -94,7 +94,7 @@ export async function createTask(input: { title: string }): Promise<Task> {
 
 每一步重构之后都跑一次测试，确认没改坏。
 
-## Prove-It Pattern（bug 修复流程）
+## Prove-It Pattern（先证明确认 bug 再修，bug 修复流程）
 
 收到 bug 报告时，**不要上来就修。先写一个能复现 bug 的测试。**
 
@@ -157,7 +157,7 @@ export async function completeTask(id: string): Promise<Task> {
 ╱──────────────────╲
 ```
 
-**Beyonce Rule：** 如果你觉得它重要，就应该给它写测试。重构、迁移、基础设施变更不负责帮你抓 bug——你的测试才负责。改了东西挂了但你没写测试，那是你的问题。
+**Beyonce Rule（碧昂丝规则）：** 如果你觉得它重要，就应该给它写测试。重构、迁移、基础设施变更不负责帮你抓 bug——你的测试才负责。改了东西挂了但你没写测试，那是你的问题。
 
 ### 测试大小分类
 
@@ -205,9 +205,9 @@ it('调用 db.query 时带上 ORDER BY created_at DESC', async () => {
 });
 ```
 
-### 测试里 DAMP > DRY
+### 测试里 DAMP > DRY（描述性优先于去重）
 
-生产代码讲究 DRY（Don't Repeat Yourself）。测试里 **DAMP（Descriptive And Meaningful Phrases）** 更重要——每个测试应该像一个独立的规格说明，不用翻来翻去看公共 setup。
+生产代码讲究 DRY（Don't Repeat Yourself，避免重复）。测试里 **DAMP（Descriptive And Meaningful Phrases，描述性且有意义）** 更重要——每个测试应该像一个独立的规格说明，不用翻来翻去看公共 setup。
 
 ```typescript
 // DAMP：每个测试自包含，一眼看懂

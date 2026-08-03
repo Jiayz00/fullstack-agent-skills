@@ -22,7 +22,7 @@ argument-hint: [可选：补充发布说明]
 ## 执行
 
 读取 `skills/br-ship/SKILL.md`，按其流程执行：
-1. **汇报并询问用户**是否提交（br-ship 第零步，human-in-the-loop）
+1. **汇报并询问用户**是否提交（br-ship 第零步，人工把关 human-in-the-loop）
 2. 用户同意后：提交代码（`git add` 本次文件 + `git commit`，message 给用户过目）
 3. 推送到远程仓库（`git push`）
 

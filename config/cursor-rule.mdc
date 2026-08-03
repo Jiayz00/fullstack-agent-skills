@@ -1,16 +1,16 @@
 ---
-description: Use fullstack-agent-skills workflows from .cursor/skills
+description: 使用 fullstack-agent-skills 工作流（来自 .cursor/skills）
 alwaysApply: true
 ---
 
 <!-- fullstack-agent-skills:start -->
 
-Before non-trivial technical work:
+进行非平凡的技术工作之前：
 
-1. Route via the skill catalog: DEFINE→`spec-driven-development`; PLAN→`planning-and-task-breakdown`; BUILD→`incremental-implementation`+`test-driven-development`; VERIFY→`debugging-and-error-recovery`; REVIEW→`code-review-and-quality`; SHIP→`shipping-and-launch`.
-2. Read and follow the matching skill under `.cursor/skills/<name>/SKILL.md` (or `~/.cursor/skills/<name>/SKILL.md`).
-3. UI/style work → load ux-ui skills (`design-*`, `a11y-audit`, `apply-aesthetic`).
-4. Explicit `/br-*` commands (br-full-dev, br-bugfix, br-iterate, run, idea) → follow BuildRail workflow, artifacts under `.buildrail/`.
-5. Broken relative paths inside skills: addyosmani `references/*.md` → `<config-dir>/references/`; ux-ui kit files → `<config-dir>/vendor/ux-ui-agent-skills/`; BuildRail `shared/` → inline per contract.
+1. 通过技能目录路由：DEFINE→`spec-driven-development`；PLAN→`planning-and-task-breakdown`；BUILD→`incremental-implementation`+`test-driven-development`；VERIFY→`debugging-and-error-recovery`；REVIEW→`code-review-and-quality`；SHIP→`shipping-and-launch`。
+2. 阅读并遵循 `.cursor/skills/<name>/SKILL.md`（或 `~/.cursor/skills/<name>/SKILL.md`）中匹配的技能。
+3. UI/风格类工作 → 加载 ux-ui 技能（`design-*`、`a11y-audit`、`apply-aesthetic`）。
+4. 显式 `/br-*` 命令（br-full-dev、br-bugfix、br-iterate、run、idea）→ 遵循 BuildRail 工作流，产物写入 `.buildrail/`。
+5. 技能内相对路径失效时的回退映射：addyosmani 的 `references/*.md` → `<config-dir>/references/`；ux-ui kit 文件 → `<config-dir>/vendor/ux-ui-agent-skills/`；BuildRail 的 `shared/` → 按契约内联执行。
 
 <!-- fullstack-agent-skills:end -->
