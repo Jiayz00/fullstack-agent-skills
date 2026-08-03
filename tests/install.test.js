@@ -13,6 +13,9 @@ const path = require('path');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const inst = require(path.join(PKG_ROOT, 'cli', 'install.js'));
 
+// 技能总数 = 上游快照 51 + 包自有 2（subagent-delegation / yagni-decision-ladder）
+const EXPECTED_SKILL_COUNT = 53;
+
 let tmpRoot;
 let tmpProj;
 
@@ -79,7 +82,7 @@ test('global 安装: opencode 技能/命令/引用/规则/配置齐全', () => {
   const agentsMd = path.join(tmpRoot, '.config/opencode/AGENTS.md');
   const config = path.join(tmpRoot, '.config/opencode/opencode.json');
 
-  assert.strictEqual(fs.readdirSync(skills).length, 51, '51 skills');
+  assert.strictEqual(fs.readdirSync(skills).length, EXPECTED_SKILL_COUNT, `${EXPECTED_SKILL_COUNT} skills`);
   assert.strictEqual(fs.readdirSync(commands).filter(f => f.endsWith('.md')).length, 13, '13 commands');
   assert.strictEqual(fs.readdirSync(refs).length, 7, '7 references');
   assert.ok(fs.readFileSync(agentsMd, 'utf8').includes(inst.MARK_START), '规则已写入');
@@ -96,7 +99,7 @@ test('global 重装: 幂等（不重复追加规则、覆盖技能）', () => {
   const agentsMd = path.join(tmpRoot, '.config/opencode/AGENTS.md');
   const count = (fs.readFileSync(agentsMd, 'utf8').match(/fullstack-agent-skills:start/g) || []).length;
   assert.strictEqual(count, 1, '标记块仅 1 个');
-  assert.strictEqual(fs.readdirSync(path.join(tmpRoot, '.config/opencode/skills')).length, 51);
+  assert.strictEqual(fs.readdirSync(path.join(tmpRoot, '.config/opencode/skills')).length, EXPECTED_SKILL_COUNT);
 });
 
 // ---------------------------------------------------------------- 项目级安装
@@ -144,5 +147,5 @@ test('六工具映射表完整', () => {
     assert.ok(agents.agents[k].label, k + ' 有 label');
     assert.ok(agents.agents[k].skillsDir, k + ' 有 skillsDir');
   }
-  assert.strictEqual(agents.vendors.length, 2, '2 个 vendor');
+  assert.strictEqual(agents.vendors.length, 3, '3 个 vendor（ux-ui / superpowers / ponytail）');
 });

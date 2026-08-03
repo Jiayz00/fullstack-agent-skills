@@ -26,17 +26,21 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 - DEFINE（需求/技术栈/风格确认）→ `spec-driven-development`（PRD 含 Tech Stack / Code Style 段）；需求含糊时先 `interview-me` 或 `idea-refine`
 - PLAN（任务拆分）→ `planning-and-task-breakdown`
-- BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`
+- BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`；执行已拆计划且存在可独立子任务时用 `subagent-delegation`（模型按规则自主决定是否派发子代理；先按 `subagent-delegation` 决策，不派发时回退 `incremental-implementation` 逐块执行）；写代码前用 `yagni-decision-ladder` 过最小化决策阶梯（轻量常驻见下）
 - VERIFY（验证）→ `browser-testing-with-devtools`、`debugging-and-error-recovery`
 - REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`
 - SHIP（交付）→ `shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`documentation-and-adrs`
+
+## 轻量常驻：最小化决策阶梯
+
+**写代码前先过最小化决策阶梯**：不需要则不写（YAGNI）→ 复用代码库已有 → 标准库 → 原生平台 → 已装依赖 → 一行 → 最小可工作。永不因懒惰砍掉：输入校验、防数据丢失、安全、无障碍、明确要求的功能。**本规则只约束代码实现，不影响需求/计划/文档产出。** 深度方法论见 `yagni-decision-ladder` 技能（含安全护栏、`debt:` 记账、one-check 底线）。
 
 ## 分层路由决策
 
 1. **用户显式输入 `/br-*` 命令**（`/br-full-dev`、`/br-bugfix`、`/br-iterate`、`/br-plan`、`/run`、`/br-review`、`/br-ship`、`/br-status`）→ 读本机命令目录 `<name>.md`，执行 BuildRail 工作流（产物写入当前项目根 `.buildrail/`）。不叠加 addyosmani 流程。
 2. **UI / 风格 / 无障碍任务** → 加载 ux-ui 设计层（`design-*`、`a11y-audit`、`apply-aesthetic` 等）。
 3. **其余全栈任务** → addyosmani 六阶段自动路由（主流程）。
-4. **subagent 并行 / git worktree 隔离参考** → 可参考 vendor 中 superpowers 的方法论文档（`skills/writing-plans/`、`skills/using-git-worktrees/`、`skills/subagent-driven-development/`），但**不注册为活跃技能、不进入自动路由**。
+4. **子代理委派** → 执行已拆计划时由模型按 `subagent-delegation` 技能规则**自主决定**是否派发子代理（该技能已吸收 superpowers 方法论，自包含内联）；vendor 中 superpowers 仅作深度参考（worktree/ledger/修复循环细节），不作为独立活跃技能。
 
 ## 技能内相对路径失效时的映射（全局适配）
 
@@ -47,7 +51,8 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 | addosmani 的 `references/*.md`（如 `references/accessibility-checklist.md`、`references/definition-of-done.md`） | 本机配置目录下的 `references/`（安装器已复制） |
 | ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/`、`components/`、`design-systems/`、`taste/` 等 | 本机配置目录下的 `vendor/ux-ui-agent-skills/`（安装时从 GitHub 拉取） |
 | BuildRail 的 `shared/file-ops.md`、`shared/state-schema.md`、`shared/two-paths.md` | 安装**不包含** `shared/` 目录，按其契约描述内联解释执行，不要去找文件 |
-| superpowers 的方法论 skill | 本机配置目录下的 `vendor/superpowers/skills/`（仅参考，不注册） |
+| superpowers 的方法论 skill | 本机配置目录下的 `vendor/superpowers/skills/`（已被吸收进 `subagent-delegation` 技能，仅深度参考，不作为独立活跃技能） |
+| ponytail 的规则集与技能 | 本机配置目录下的 `vendor/ponytail/`（已被吸收进 `yagni-decision-ladder` 技能，仅深度参考，不作为独立活跃技能） |
 
 ## 执行模型
 

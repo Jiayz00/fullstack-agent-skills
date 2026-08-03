@@ -4,6 +4,24 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- 新增 `subagent-delegation` 技能（第 52 个）：执行已拆计划时由模型按决策条件自主决定是否派发子代理（吸收 superpowers 方法论并裁剪：只含派发→验收→修复循环，终审委托 code-review-and-quality + shipping-and-launch）
+- 新增 `yagni-decision-ladder` 技能（第 53 个）：写代码前的最小化决策阶梯（YAGNI→复用→stdlib→原生→依赖→一行→最小可工作），含安全护栏、`debt:` 记账注释、one-check 底线与审查镜片附录（吸收 DietrichGebert/ponytail 方法论并重写裁剪）
+- 新增 `tests/config-sync.test.js`（9 用例/5 类校验）：校验本包自有技能 frontmatter、技能名唯一、5 个路由 config 变体同步（含常驻标记与 vendor 回退行）、opencode.json 不动、安装器未改
+
+### 变更
+- config 5 个路由变体（agents-rules/claude/gemini/windsurf/cursor）BUILD 生命周期挂载 `subagent-delegation` 与 `yagni-decision-ladder`，新增轻量常驻规则（最小化决策阶梯，只约束代码实现）；superpowers 由"仅参考不注册"改为"方法论已被吸收进 subagent-delegation，vendor 仅深度参考"；ponytail 同待遇
+- `cli/agents.json` vendors 追加 ponytail（安装时拉取 `vendor/ponytail/`）
+- `skills/subagent-delegation/SKILL.md` 派发指令增加最小化决策阶梯联动一句
+- `licenses/THIRD_PARTY_NOTICES.md` 第 4 条收录范围更新，新增第 5 条 DietrichGebert/ponytail
+- 既有测试技能数断言 51 → 53、vendors 2 → 3（tests/install.test.js）；config-sync 测试泛化为多技能数组
+
+### 文档
+- docs/USAGE.md 新增 4.5「子代理协作」场景、3.5「最小化决策阶梯（YAGNI）」；3.4 改为「子代理委派与 superpowers 参考」；技能数 52→53
+- README.md 路由规则与来源表更新（superpowers/ponytail 吸收说明）
+
 ## [0.1.1] - 2026-08-03
 
 ### 修复

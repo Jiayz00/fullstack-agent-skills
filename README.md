@@ -18,7 +18,8 @@
 | **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** | 六阶段全流程 24 技能（DEFINE→PLAN→BUILD→VERIFY→REVIEW→SHIP）+ 7 检查清单 | MIT |
 | **[iZiTTMarvin/BuildRail](https://github.com/iZiTTMarvin/BuildRail)** | 中文显式命令 13 个（`/br-full-dev`、`/br-bugfix`、`/br-iterate` 等）+ 10 基础技能 | MIT |
 | **[plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills)** | 设计层 17 技能（design-tokens、a11y-audit、apply-aesthetic 等）+ 完整设计 kit（138 设计系统） | MIT |
-| **[obra/superpowers](https://github.com/obra/superpowers)** | 方法论参考（git worktree / subagent 驱动），不注册为活跃技能 | MIT |
+| **[obra/superpowers](https://github.com/obra/superpowers)** | 方法论参考（git worktree / subagent 驱动）；核心子代理方法论已被吸收进本包 `subagent-delegation` 技能 | MIT |
+| **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)** | YAGNI 决策阶梯规则集；核心方法论已被吸收进本包 `yagni-decision-ladder` 技能 | MIT |
 
 > **注意**：本包内容为上游快照，可能落后于原仓库；各上游详情见 [licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md)。
 
@@ -94,7 +95,7 @@ node cli/install.js                 # 覆盖式更新（标记块幂等，不重
 ## 路由规则
 
 - **一个主路由**：addosmani 六阶段为唯一自动路由；禁止同时运行两套完整方法论
-- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**subagent/worktree** 参考 superpowers（不激活）
+- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）
 - 完整规则见 [config/agents-rules.md](config/agents-rules.md)
 
 ## 开发
@@ -106,7 +107,7 @@ node cli/install.js --help   # 安装器帮助
 
 ## 致谢
 
-本包是对三个优秀开源项目的工作流整合，特别致谢 BuildRail 的安装器模式、addosmani 的六阶段工程方法论、ux-ui 的设计体系与 superpowers 的方法论参考。本包未修改上游技能内容。
+本包是对五个上游开源项目的工作流整合，特别致谢 BuildRail 的安装器模式、addosmani 的六阶段工程方法论、ux-ui 的设计体系，以及 superpowers 与 ponytail 的方法论参考。本包未修改上游技能内容。
 
 ## License
 

@@ -23,10 +23,12 @@
 
 ```
 fullstack-agent-skills/
-├── skills/                    # 51 个技能（SKILL.md 标准格式）
+├── skills/                    # 53 个技能（SKILL.md 标准格式）
 │   ├── (24 个无前缀)          # addyosmani 六阶段全流程
 │   ├── br-* / idea            # BuildRail 基础技能
-│   └── design-* 等 17 个      # ux-ui 设计层
+│   ├── design-* 等 17 个      # ux-ui 设计层
+│   ├── subagent-delegation    # 本包自有：子代理自主委派（执行引擎）
+│   └── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
 ├── commands/                  # 13 个 BuildRail 中文命令
 ├── references/                # 7 个 addyosmani 检查清单
 ├── config/
@@ -53,7 +55,9 @@ fullstack-agent-skills/
 | addyosmani/agent-skills | 24 技能 + 7 检查清单 | 六阶段主流程（自动路由） |
 | iZiTTMarvin/BuildRail | 10 技能 + 13 命令 | 中文显式命令 |
 | plugin87/ux-ui-agent-skills | 17 技能 + 设计 kit | UI 风格/设计系统/无障碍 |
-| obra/superpowers | 方法论文档（vendor） | 参考，不激活 |
+| obra/superpowers | 方法论文档（vendor） | 方法论已被吸收进 `subagent-delegation`，仅深度参考 |
+| DietrichGebert/ponytail | YAGNI 阶梯规则集（vendor） | 方法论已被吸收进 `yagni-decision-ladder`，仅深度参考 |
+| 本包自有 | `subagent-delegation`、`yagni-decision-ladder` | 子代理委派 + 写前最小化（执行引擎/行为） |
 
 ---
 
@@ -120,7 +124,7 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 ### 2.5 安装了什么
 
-- **skills**：51 个技能 → 工具的全局技能目录
+- **skills**：53 个技能 → 工具的全局技能目录
 - **commands**：13 个命令 → 工具的命令目录（Cursor 无命令机制，改为生成路由规则）
 - **references**：7 个检查清单 → 配置根目录 `references/`
 - **路由规则**：追加到 AGENTS.md / CLAUDE.md / GEMINI.md 等（带标记块，幂等）
@@ -185,13 +189,21 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 > **路径失效回退**：design-* 技能内部引用 kit 文件（`tokens/`、`CLAUDE.md`、`scripts/`）时，从 `<配置根>/vendor/ux-ui-agent-skills/` 读取（安装时已拉取）。
 
-### 3.4 参考方法论：superpowers
+### 3.4 子代理委派与 superpowers 参考
 
-不注册、不路由。仅当需要以下场景时参考 `<配置根>/vendor/superpowers/skills/`：
+**子代理委派是活跃能力**：执行已拆计划时，由模型按 `subagent-delegation` 技能规则**自主决定**是否派发子代理（该技能已吸收 superpowers 方法论，自包含内联，不依赖外部脚本）。触发路径：`planning-and-task-breakdown` 产出计划后 → BUILD 阶段模型按决策条件自主触发。
+
+superpowers 完整技能仍以参考形式存在（不作为独立活跃技能），需要深度细节时参考 `<配置根>/vendor/superpowers/skills/`：
 
 - `using-git-worktrees/` — 并行分支隔离开发
-- `subagent-driven-development/` — 子代理驱动 + 两段式审查
+- `subagent-driven-development/` — 子代理驱动 + 两段式审查（其核心已被吸收进 `subagent-delegation`）
 - `writing-plans/` — 可执行计划编写方法论
+
+### 3.5 最小化决策阶梯（YAGNI）与 ponytail 参考
+
+**轻量常驻规则**：config 路由片段内置一行常驻阶梯（YAGNI→复用→标准库→原生平台→已装依赖→一行→最小可工作），**只约束代码实现，不影响需求/计划/文档产出**；深度方法论见 `yagni-decision-ladder` 技能（安全护栏、`debt:` 记账注释、one-check 底线、审查镜片附录）。
+
+ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能），需要深度细节时参考 `<配置根>/vendor/ponytail/`（`AGENTS.md`、`skills/`）。
 
 ---
 
@@ -228,6 +240,20 @@ codex plugin marketplace add ./fullstack-agent-skills
 → 生成设计令牌 → 组件规范 → 生产级代码 → a11y 校验
 ```
 
+### 4.5 子代理协作（模型自主委派）
+
+```
+用户: 按计划实现 XX 功能（计划已由 planning-and-task-breakdown 拆好）
+→ 模型执行计划时按 subagent-delegation 决策条件自主判断：
+   · 任务独立/S-M 大小/上下文压力大 → 派发 implementer 子代理执行
+   · 独立只读调查/验证 → 并行派发 explore 类子代理
+   · 单文件小改/强耦合/共享状态 → 自己直接做，不派发
+→ 每个子代理任务走"派发 → 报告 → 验收 → 修复循环(≤5轮)" → 记账 → 标完成
+→ 全部完成后交给 code-review-and-quality 终审
+```
+
+> 子代理派发是模型的**工作方式**，不是用户命令。无需用户显式触发；也无需为单文件改动派发子代理。
+
 ---
 
 ## 5. 各工具适配说明
@@ -262,7 +288,7 @@ node cli/install.js               # 覆盖式更新
 
 删除以下内容（按工具不同路径有差异，见 [第 5 节](#5-各工具适配说明)）：
 
-1. 技能目录中本包的 51 个技能目录
+1. 技能目录中本包的 53 个技能目录
 2. 命令目录中本包的 13 个 .md
 3. 配置根目录 `references/`（如无其他用途）
 4. `vendor/` 目录（ux-ui-agent-skills、superpowers）
@@ -290,7 +316,7 @@ node cli/install.js               # 覆盖式更新
 ### 9.1 测试
 
 ```bash
-npm test          # 等价 node --test tests/install.test.js
+npm test          # 等价 node --test（自动发现 tests/ 下全部用例）
 ```
 
 CI（`.github/workflows/ci.yml`）在 Node 18/20/22 上跑同一套测试。
