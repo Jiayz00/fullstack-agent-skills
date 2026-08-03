@@ -118,6 +118,11 @@
       "name": "superpowers",
       "url": "https://github.com/obra/superpowers.git",
       "ref": "main"
+    },
+    {
+      "name": "ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail.git",
+      "ref": "main"
     }
   ]
 }

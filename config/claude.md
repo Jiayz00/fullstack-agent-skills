@@ -9,8 +9,13 @@
 | addosmani 的 `references/*.md` | `~/.claude/references/`（安装器已复制） |
 | ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/` 等 | `~/.claude/vendor/ux-ui-agent-skills/` |
 | BuildRail 的 `shared/` | 不包含，按契约内联执行 |
-| superpowers 方法论 | `~/.claude/vendor/superpowers/skills/`（仅参考） |
+| superpowers 方法论 | `~/.claude/vendor/superpowers/skills/`（已被吸收进 `subagent-delegation` 技能，仅深度参考） |
+| ponytail 规则集 | `~/.claude/vendor/ponytail/`（已被吸收进 `yagni-decision-ladder` 技能，仅深度参考） |
 
-主路由映射：DEFINE→`spec-driven-development`；PLAN→`planning-and-task-breakdown`；BUILD→`incremental-implementation`+`test-driven-development`；VERIFY→`debugging-and-error-recovery`；REVIEW→`code-review-and-quality`；SHIP→`shipping-and-launch`。
+主路由映射：DEFINE→`spec-driven-development`；PLAN→`planning-and-task-breakdown`；BUILD→`incremental-implementation`+`test-driven-development`+`subagent-delegation`（计划执行时模型自主决定是否派发子代理）+`yagni-decision-ladder`（写代码前过最小化决策阶梯）；VERIFY→`debugging-and-error-recovery`；REVIEW→`code-review-and-quality`；SHIP→`shipping-and-launch`。
+
+唯一自动路由为 addyosmani 六阶段；BuildRail `/br-*` 仅显式命令，勿自动触发。
+
+**轻量常驻：写代码前先过最小化决策阶梯**（YAGNI→复用代码库已有→标准库→原生平台→已装依赖→一行→最小可工作），永不因懒惰砍掉输入校验/防数据丢失/安全/无障碍/明确要求的功能；只约束代码实现，不影响需求/计划/文档产出。
 
 <!-- fullstack-agent-skills:end -->

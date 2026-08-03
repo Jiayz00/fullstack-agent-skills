@@ -35,8 +35,16 @@
 - **来源**: https://github.com/obra/superpowers
 - **作者**: Jesse Vincent (obra) / Prime Radiant
 - **许可证**: MIT
-- **收录内容**: 仅作为方法论参考（git worktree 隔离、subagent 驱动开发等），安装时由安装器拉取至 `vendor/superpowers/`，**不注册为活跃技能、不进入自动路由**。
+- **收录内容**: 方法论被吸收进本包自有技能 `subagent-delegation`（自包含内联，见 `skills/subagent-delegation/SKILL.md`，含来源署名）；完整技能仍在安装时由安装器拉取至 `vendor/superpowers/`，仅作深度参考（worktree/ledger/修复循环细节），不作为独立活跃技能、不进入自动路由。
 - **版权**: Copyright (c) 2025 Jesse Vincent
+
+## 5. DietrichGebert/ponytail
+
+- **来源**: https://github.com/DietrichGebert/ponytail
+- **作者**: DietrichGebert
+- **许可证**: MIT
+- **收录内容**: YAGNI 决策阶梯方法论被吸收进本包自有技能 `yagni-decision-ladder`（重写裁剪，见 `skills/yagni-decision-ladder/SKILL.md`，含来源署名）；完整规则集仍在安装时由安装器拉取至 `vendor/ponytail/`，仅作深度参考，不作为独立活跃技能、不进入自动路由。
+- **版权**: Copyright (c) DietrichGebert
 
 ---
 
@@ -48,3 +56,4 @@
 - https://github.com/iZiTTMarvin/BuildRail/blob/main/LICENSE
 - https://github.com/plugin87/ux-ui-agent-skills (package.json 声明)
 - https://github.com/obra/superpowers/blob/main/LICENSE
+- https://github.com/DietrichGebert/ponytail/blob/main/LICENSE
