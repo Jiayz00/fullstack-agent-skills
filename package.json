@@ -1,6 +1,6 @@
 {
   "name": "fullstack-agent-skills",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "全栈开发工作流技能包：addyosmani 六阶段主流程 + BuildRail 中文命令 + ux-ui 设计层，支持 6 种主流 AI 编码工具一键安装",
   "license": "MIT",
   "bin": {

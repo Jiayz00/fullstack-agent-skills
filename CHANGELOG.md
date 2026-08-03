@@ -4,7 +4,7 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [0.2.0] - 2026-08-03
 
 ### 新增
 - 新增 `subagent-delegation` 技能（第 52 个）：执行已拆计划时由模型按决策条件自主决定是否派发子代理（吸收 superpowers 方法论并裁剪：只含派发→验收→修复循环，终审委托 code-review-and-quality + shipping-and-launch）
