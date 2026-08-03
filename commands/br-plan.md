@@ -16,7 +16,7 @@ argument-hint: [可选：补充说明]
 ```
 读取设计文档
     │
-    ├─ 无 APPROVED 文档 → 提示先跑 /idea
+    ├─ 无 APPROVED（已确认）文档 → 提示先跑 /idea
     │
     └─ 找到 → 调用 br-scope-check
         │
@@ -24,7 +24,7 @@ argument-hint: [可选：补充说明]
         │
         ├─ 有 HIGH → 修复设计文档 → 第 2 轮检查
         │   ├─ HIGH=0 → 进入任务拆分
-        │   └─ 仍有 HIGH → 记录 tradeoff，🟡 通知，继续
+        │   └─ 仍有 HIGH → 记录 tradeoff（权衡取舍），🟡 通知，继续
         │
         └─ 调用 br-task-breakdown
             │
@@ -41,8 +41,8 @@ argument-hint: [可选：补充说明]
 
 | 情况 | 处理 |
 |------|------|
-| 找到 APPROVED 文档 | 读取，继续 |
-| 找到 DRAFT 文档 | 提示用户："找到 DRAFT 状态的文档 `{文件名}`，建议先确认。要继续吗？"（路径 B 默认停下等用户；若由 br-full-dev 级联调用，则视为已采纳，直接继续，见 `shared/two-paths.md`） |
+| 找到 APPROVED（已确认）文档 | 读取，继续 |
+| 找到 DRAFT（草稿）文档 | 提示用户："找到 DRAFT 状态的文档 `{文件名}`，建议先确认。要继续吗？"（路径 B 默认停下等用户；若由 br-full-dev 级联调用，则视为已采纳，直接继续，见 `shared/two-paths.md`） |
 | 无文档 | 提示："没有找到设计/需求文档。请先运行 `/idea`（会自动分流到 `/br-office-hours` 或 `/br-brainstorming`）。" |
 
 读取文档内容，判断类型：
@@ -67,9 +67,9 @@ argument-hint: [可选：补充说明]
 |------|------|
 | HIGH=0 | 🟡 通知"范围挑战通过"，直接进入第三步 |
 | HIGH>0 且已修复 | 进入第 2 轮检查 |
-| 第 2 轮仍有 HIGH | 记录为 tradeoff，🟡 通知用户，继续（不阻塞） |
+| 第 2 轮仍有 HIGH | 记录为 tradeoff（权衡取舍），🟡 通知用户，继续（不阻塞） |
 
-> **最多 2 轮。** 个人工具不需要 xdev 那样的 5 轮 keep/discard 循环。2 轮后未解决的问题记录为 tradeoff，交给用户后续处理。
+> **最多 2 轮。** 个人工具不需要 xdev 那样的 5 轮 keep/discard 循环。2 轮后未解决的问题记录为 tradeoff（权衡取舍），交给用户后续处理。
 
 ---
 
@@ -79,7 +79,7 @@ argument-hint: [可选：补充说明]
 
 **执行时**：
 - 读取经 scope-check 审查过的最新设计文档
-- 如果文档末尾有 scope-check 结果，关注 HIGH 问题和 tradeoff
+- 如果文档末尾有 scope-check 结果，关注 HIGH 问题和 tradeoff（权衡取舍）
 - 按 br-task-breakdown 的流程：扫描项目 → 拆分任务 → 标注依赖 → 自检 → 写计划
 
 **计划文件写入**：`.buildrail/plans/YYYY-MM-DD-<topic>-plan.md`
@@ -90,9 +90,9 @@ argument-hint: [可选：补充说明]
 
 计划文件生成后，**按调用方式**分流（见 `shared/two-paths.md`）：
 
-- **被 br-full-dev 级联调用**（路径 A）：状态直接置 APPROVED，通知一句"🟡 计划已生成（{路径}），交还控制权给父工作流"，**立即返回**，不等用户。
+- **被 br-full-dev 级联调用**（路径 A）：状态直接置 APPROVED（已确认），通知一句"🟡 计划已生成（{路径}），交还控制权给父工作流"，**立即返回**，不等用户。
 - **被用户直接调用**（路径 B，`/br-plan`）：
-  - 提示用户查看计划，并询问是否确认（状态置 APPROVED）或修改。
+  - 提示用户查看计划，并询问是否确认（状态置 APPROVED，即"已确认"）或修改。
   - 用户要求修改 → 修改对应任务，重新确认。
 
 确认后输出（路径 B）：
@@ -105,8 +105,8 @@ argument-hint: [可选：补充说明]
 
 | 场景 | 处理方式 |
 |------|----------|
-| 用户中途说"取消" | 保存当前进度为 DRAFT，提示"已保存当前进度。下次可以继续。" |
-| scope-check 超过 2 轮 | 强制进入任务拆分，记录 tradeoff |
+| 用户中途说"取消" | 保存当前进度为 DRAFT（草稿），提示"已保存当前进度。下次可以继续。" |
+| scope-check 超过 2 轮 | 强制进入任务拆分，记录 tradeoff（权衡取舍） |
 | 设计文档太短（<10 行实质内容） | 提示用户补充，但不阻塞（scope-check 会标记为 HIGH） |
 | 无 git 记录 | 不影响，继续 |
 | `.buildrail/plans/` 无法创建 | 降级写项目根目录 |

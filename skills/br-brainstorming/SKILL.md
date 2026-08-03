@@ -41,7 +41,7 @@ description: |
 
 ### 第二步：确认真实意图（2-3 个问题）
 
-**核心技巧："guess + question"模式**（来自 agent-skills interview-me）
+**核心技巧："guess + question"（猜测 + 提问）模式**（来自 agent-skills interview-me）
 
 每个问题格式：
 > **我猜**：[你的具体猜测]

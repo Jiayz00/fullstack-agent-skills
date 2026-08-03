@@ -15,13 +15,13 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 - 发布完成：`run.status: "completed"`、`run.updated_at`
 
 ## 职责
-1. **向用户汇报本次改动并请求确认**（human-in-the-loop，不自动提交）
+1. **向用户汇报本次改动并请求确认**（人工把关 human-in-the-loop，不自动提交）
 2. 提交代码（仅当用户明确同意）
 3. 推送代码到远程仓库（仅当用户明确同意）
 
 > **不碰 CHANGELOG。** BuildRail 不假设用户维护变更日志，也不强制创建。用户想记变更，自己用 commit message 或别的工具。BuildRail 只管 commit + push。
 
-## 第零步：汇报本次改动并请求确认（human-in-the-loop 门控）
+## 第零步：汇报本次改动并请求确认（人工把关门控，human-in-the-loop）
 
 > **核心原则：br-ship 绝不自动提交或推送。** 提交（commit）和推送（push）是对外、难撤销的操作，
 > 必须由用户明确确认后才执行。这是 BuildRail 的产品底线——前面开发全自动，最后对外动作前停下来让人拍板。
