@@ -1,0 +1,36 @@
+{
+  "name": "fullstack-agent-skills",
+  "version": "1.0.0",
+  "description": "全栈开发工作流技能包：addyosmani 六阶段主流程 + BuildRail 中文命令 + ux-ui 设计层，支持 6 种主流 AI 编码工具一键安装",
+  "license": "MIT",
+  "bin": {
+    "fullstack-agent-skills": "cli/install.js"
+  },
+  "scripts": {
+    "test": "node --test tests\\install.test.js"
+  },
+  "files": [
+    "skills/",
+    "commands/",
+    "references/",
+    "config/",
+    "cli/",
+    "licenses/",
+    "AI-INSTALL.md",
+    ".codex-plugin/"
+  ],
+  "engines": {
+    "node": ">=16.7"
+  },
+  "keywords": [
+    "agent-skills",
+    "opencode",
+    "claude-code",
+    "cursor",
+    "gemini-cli",
+    "codex",
+    "windsurf",
+    "vibecoding",
+    "spec-driven-development"
+  ]
+}

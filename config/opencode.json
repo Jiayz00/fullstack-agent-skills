@@ -1,0 +1,14 @@
+{
+  "instructions": [
+    "~/.config/opencode/vendor/ux-ui-agent-skills/CLAUDE.md"
+  ],
+  "permission": {
+    "external_directory": {
+      "~/.config/opencode/**": "allow"
+    },
+    "edit": {
+      "~/.config/opencode/opencode.json": "ask",
+      "~/.config/opencode/AGENTS.md": "ask"
+    }
+  }
+}

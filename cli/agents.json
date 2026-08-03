@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "package": "fullstack-agent-skills",
+  "agents": {
+    "opencode": {
+      "label": "OpenCode",
+      "detect": {
+        "env": ["OPENCODE_API_KEY", "OPENCODE_CONFIG"],
+        "dir": [".opencode", ".opencode/skills"]
+      },
+      "skillsDir": ".config/opencode/skills",
+      "commandsDir": ".config/opencode/commands",
+      "instructionsFile": ".config/opencode/AGENTS.md",
+      "configFile": ".config/opencode/opencode.json",
+      "configFragment": "config/opencode.json",
+      "rulesFragment": "config/agents-rules.md",
+      "projectSkillsDir": ".opencode/skills",
+      "projectCommandsDir": ".opencode/commands",
+      "hasNativeCommands": true,
+      "hasNativeSkills": true
+    },
+    "claude-code": {
+      "label": "Claude Code",
+      "detect": {
+        "env": ["CLAUDE_PROJECT_DIR", "CLAUDE_CODE_ENTRYPOINT"],
+        "dir": [".claude", ".claude/skills"]
+      },
+      "skillsDir": ".claude/skills",
+      "commandsDir": ".claude/commands",
+      "instructionsFile": ".claude/CLAUDE.md",
+      "configFile": null,
+      "configFragment": null,
+      "rulesFragment": "config/claude.md",
+      "projectSkillsDir": ".claude/skills",
+      "projectCommandsDir": ".claude/commands",
+      "hasNativeCommands": true,
+      "hasNativeSkills": true
+    },
+    "cursor": {
+      "label": "Cursor",
+      "detect": {
+        "env": ["CURSOR_TRACE_ID"],
+        "dir": [".cursor", ".cursor/skills"]
+      },
+      "skillsDir": ".cursor/skills",
+      "commandsDir": null,
+      "instructionsFile": ".cursor/rules/",
+      "configFile": null,
+      "configFragment": null,
+      "rulesFragment": "config/cursor-rule.mdc",
+      "projectSkillsDir": ".cursor/skills",
+      "projectCommandsDir": null,
+      "hasNativeCommands": false,
+      "hasNativeSkills": true
+    },
+    "gemini": {
+      "label": "Gemini CLI",
+      "detect": {
+        "env": ["GEMINI_CLI_VERSION", "GEMINI_CONFIG"],
+        "dir": [".gemini", ".gemini/skills"]
+      },
+      "skillsDir": ".gemini/skills",
+      "commandsDir": ".gemini/commands",
+      "instructionsFile": ".gemini/GEMINI.md",
+      "configFile": null,
+      "configFragment": null,
+      "rulesFragment": "config/gemini.md",
+      "projectSkillsDir": ".gemini/skills",
+      "projectCommandsDir": ".gemini/commands",
+      "hasNativeCommands": true,
+      "hasNativeSkills": true
+    },
+    "codex": {
+      "label": "Codex CLI",
+      "detect": {
+        "env": ["CODEX_HOME", "CODEX_API_KEY"],
+        "dir": [".codex", ".codex/skills"]
+      },
+      "skillsDir": ".agents/skills",
+      "commandsDir": null,
+      "instructionsFile": "AGENTS.md",
+      "configFile": null,
+      "configFragment": null,
+      "rulesFragment": "config/agents-rules.md",
+      "projectSkillsDir": ".agents/skills",
+      "projectCommandsDir": null,
+      "hasNativeCommands": false,
+      "hasNativeSkills": true,
+      "pluginMode": true,
+      "pluginManifest": ".codex-plugin/plugin.json",
+      "installHint": "codex plugin marketplace add <repo-url>"
+    },
+    "windsurf": {
+      "label": "Windsurf",
+      "detect": {
+        "env": ["WINDSURF_AGENT_ID"],
+        "dir": [".codeium", ".codeium/windsurf"]
+      },
+      "skillsDir": ".codeium/windsurf/rules",
+      "commandsDir": ".codeium/windsurf/workflows",
+      "instructionsFile": ".codeium/windsurf/rules/.windsurfrules",
+      "configFile": null,
+      "configFragment": null,
+      "rulesFragment": "config/windsurf-rules.md",
+      "projectSkillsDir": ".codeium/windsurf/rules",
+      "projectCommandsDir": ".codeium/windsurf/workflows",
+      "hasNativeCommands": true,
+      "hasNativeSkills": false
+    }
+  },
+  "vendors": [
+    {
+      "name": "ux-ui-agent-skills",
+      "url": "https://github.com/plugin87/ux-ui-agent-skills.git",
+      "ref": "main"
+    },
+    {
+      "name": "superpowers",
+      "url": "https://github.com/obra/superpowers.git",
+      "ref": "main"
+    }
+  ]
+}

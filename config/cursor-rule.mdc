@@ -1,0 +1,16 @@
+---
+description: Use fullstack-agent-skills workflows from .cursor/skills
+alwaysApply: true
+---
+
+<!-- fullstack-agent-skills:start -->
+
+Before non-trivial technical work:
+
+1. Route via the skill catalog: DEFINE→`spec-driven-development`; PLAN→`planning-and-task-breakdown`; BUILD→`incremental-implementation`+`test-driven-development`; VERIFY→`debugging-and-error-recovery`; REVIEW→`code-review-and-quality`; SHIP→`shipping-and-launch`.
+2. Read and follow the matching skill under `.cursor/skills/<name>/SKILL.md` (or `~/.cursor/skills/<name>/SKILL.md`).
+3. UI/style work → load ux-ui skills (`design-*`, `a11y-audit`, `apply-aesthetic`).
+4. Explicit `/br-*` commands (br-full-dev, br-bugfix, br-iterate, run, idea) → follow BuildRail workflow, artifacts under `.buildrail/`.
+5. Broken relative paths inside skills: addyosmani `references/*.md` → `<config-dir>/references/`; ux-ui kit files → `<config-dir>/vendor/ux-ui-agent-skills/`; BuildRail `shared/` → inline per contract.
+
+<!-- fullstack-agent-skills:end -->

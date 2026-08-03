@@ -1,0 +1,70 @@
+<!-- fullstack-agent-skills:start -->
+
+# 全栈开发工作流路由（由 fullstack-agent-skills 安装器写入）
+
+本部分定义技能包的路由规则（三包共存，与本地既有技能互补不冲突）。技能文件位于本机对应的技能目录，由本工具原生的 skill 加载机制按需加载。
+
+## 核心原则
+
+1. **一个主路由**：主流程方法论是 addyosmani/agent-skills（六阶段全生命周期），唯一的自动路由。禁止同时把两套完整方法论作为活跃路由。
+2. **先查技能再动手**：任何任务开始前，先判断是否有匹配技能；有则必须调用，严格遵循其工作流，不得跳过 spec/plan/test 等必需步骤。
+3. **共存互补**：技能名必须全局唯一（各工具均要求）。三包按职责分工路由（见下）。
+
+## 技能来源与职责
+
+| 来源 | 技能前缀/类别 | 职责 |
+|---|---|---|
+| **addosmani/agent-skills** | 六阶段全流程（无前缀） | 主路由，自动触发 |
+| **BuildRail** | `br-*`、`idea` | 中文显式命令（`/br-full-dev` 等） |
+| **ux-ui-agent-skills** | `design-*`、`a11y-*`、`apply-*`、`migrate-*`、`prototype`、`redesign`、`brandkit`、`image-to-code`、`token-build`、`ux-writing`、`governance`、`figma-integration`、`performance` | UI 风格/设计系统/无障碍 |
+
+BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`、`br-iterate.md`、`run.md`、`idea.md` 等）。用户显式输入这些命令时走 BuildRail 工作流。
+
+## 主路由：addosmani 生命周期映射
+
+当任务未显式指定命令时，按以下映射自动选择技能：
+
+- DEFINE（需求/技术栈/风格确认）→ `spec-driven-development`（PRD 含 Tech Stack / Code Style 段）；需求含糊时先 `interview-me` 或 `idea-refine`
+- PLAN（任务拆分）→ `planning-and-task-breakdown`
+- BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`
+- VERIFY（验证）→ `browser-testing-with-devtools`、`debugging-and-error-recovery`
+- REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`
+- SHIP（交付）→ `shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`documentation-and-adrs`
+
+## 分层路由决策
+
+1. **用户显式输入 `/br-*` 命令**（`/br-full-dev`、`/br-bugfix`、`/br-iterate`、`/br-plan`、`/run`、`/br-review`、`/br-ship`、`/br-status`）→ 读本机命令目录 `<name>.md`，执行 BuildRail 工作流（产物写入当前项目根 `.buildrail/`）。不叠加 addyosmani 流程。
+2. **UI / 风格 / 无障碍任务** → 加载 ux-ui 设计层（`design-*`、`a11y-audit`、`apply-aesthetic` 等）。
+3. **其余全栈任务** → addyosmani 六阶段自动路由（主流程）。
+4. **subagent 并行 / git worktree 隔离参考** → 可参考 vendor 中 superpowers 的方法论文档（`skills/writing-plans/`、`skills/using-git-worktrees/`、`skills/subagent-driven-development/`），但**不注册为活跃技能、不进入自动路由**。
+
+## 技能内相对路径失效时的映射（全局适配）
+
+技能是 Markdown，随其原始仓库设计时按仓库内相对路径引用文件。全局安装后这些相对路径相对的是**当前工作目录**，必须按以下映射回退：
+
+| 技能内引用 | 实际位置 |
+|---|---|
+| addosmani 的 `references/*.md`（如 `references/accessibility-checklist.md`、`references/definition-of-done.md`） | 本机配置目录下的 `references/`（安装器已复制） |
+| ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/`、`components/`、`design-systems/`、`taste/` 等 | 本机配置目录下的 `vendor/ux-ui-agent-skills/`（安装时从 GitHub 拉取） |
+| BuildRail 的 `shared/file-ops.md`、`shared/state-schema.md`、`shared/two-paths.md` | 安装**不包含** `shared/` 目录，按其契约描述内联解释执行，不要去找文件 |
+| superpowers 的方法论 skill | 本机配置目录下的 `vendor/superpowers/skills/`（仅参考，不注册） |
+
+## 执行模型
+
+对每个请求：
+
+1. 判断是否有技能匹配（哪怕 1% 可能性）
+2. 用原生 skill 机制加载对应技能
+3. 严格按技能工作流执行
+4. 仅在 spec/plan 等必需步骤完成后才进入实现
+5. 完成前必须执行技能的 Verification 检查（测试通过、构建输出、运行时证据），"看起来正确"不算数
+
+## 禁止的借口（Anti-Rationalization）
+
+- "这个改动太小，不需要技能"
+- "我可以直接快速实现"
+- "我先收集一下上下文再说"
+
+正确做法：先查技能、先加载技能、再行动。
+
+<!-- fullstack-agent-skills:end -->

@@ -1,0 +1,113 @@
+# fullstack-agent-skills
+
+全栈开发工作流技能包：从需求确认、技术栈确定、风格设计到实现、测试、审查、交付的完整流程，适配 6 种主流 AI 编码工具，支持 AI 场景感知一键安装。
+
+## 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| **[docs/USAGE.md](docs/USAGE.md)** | **详细使用文档**：包结构、安装、路由机制、日常场景、各工具适配、更新/卸载、故障排查、开发维护、常见问题 |
+| **[AI-INSTALL.md](AI-INSTALL.md)** | AI 场景感知自动安装指引 |
+| **[CHANGELOG.md](CHANGELOG.md)** | 版本变更记录 |
+| **[licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md)** | 上游来源与版权声明 |
+
+## 包含什么
+
+| 来源 | 内容 | 许可证 |
+|---|---|---|
+| **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** | 六阶段全流程 24 技能（DEFINE→PLAN→BUILD→VERIFY→REVIEW→SHIP）+ 7 检查清单 | MIT |
+| **[iZiTTMarvin/BuildRail](https://github.com/iZiTTMarvin/BuildRail)** | 中文显式命令 13 个（`/br-full-dev`、`/br-bugfix`、`/br-iterate` 等）+ 10 基础技能 | MIT |
+| **[plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills)** | 设计层 17 技能（design-tokens、a11y-audit、apply-aesthetic 等）+ 完整设计 kit（138 设计系统） | MIT |
+| **[obra/superpowers](https://github.com/obra/superpowers)** | 方法论参考（git worktree / subagent 驱动），不注册为活跃技能 | MIT |
+
+> **注意**：本包内容为上游快照，可能落后于原仓库；各上游详情见 [licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md)。
+
+## 安装
+
+### 方式一：AI 一键安装（推荐）
+
+把 [AI-INSTALL.md](AI-INSTALL.md) 给 AI 看，或直接对 AI 说："安装 fullstack-agent-skills 到当前环境"。AI 会自动检测所在工具并执行安装。
+
+### 方式二：命令行安装
+
+```bash
+# 自动检测当前环境（推荐）
+node cli/install.js
+
+# 指定工具
+node cli/install.js --agent opencode      # OpenCode
+node cli/install.js --agent claude-code   # Claude Code
+node cli/install.js --agent cursor        # Cursor
+node cli/install.js --agent gemini        # Gemini CLI
+node cli/install.js --agent windsurf      # Windsurf
+
+# 只对当前项目生效
+node cli/install.js --scope project
+
+# 先预览再执行
+node cli/install.js --dry-run
+```
+
+### 方式三：Codex CLI（官方 plugin 机制）
+
+```bash
+codex plugin marketplace add https://github.com/Jiayz00/fullstack-agent-skills.git
+# 使用: 会话中 @spec-driven-development 等
+```
+
+> 完整安装选项（`--agent` / `--scope` / `--prefix` / `--dry-run` / `--no-vendor`）与逐工具说明见 [docs/USAGE.md#2-安装](docs/USAGE.md#2-安装)。
+
+## 各工具安装位置
+
+| 工具 | 技能目录 | 命令 | 指令文件 |
+|---|---|---|---|
+| opencode | `~/.config/opencode/skills/` | `.opencode/commands/` | AGENTS.md + opencode.json |
+| Claude Code | `~/.claude/skills/` | `.claude/commands/` | CLAUDE.md |
+| Cursor | `~/.cursor/skills/` | 生成 `.cursor/rules/` 路由规则 | rules |
+| Gemini CLI | `~/.gemini/skills/` | `.gemini/commands/` | GEMINI.md |
+| Codex CLI | plugin 机制 | `@skill` 调用 | AGENTS.md |
+| Windsurf | rules 目录（无原生 skills 发现） | workflows | .windsurfrules |
+
+## 使用方式
+
+安装后向 AI 自然语言描述任务即可，路由规则自动触发：
+
+- **全流程开发**：直接说"帮我开发 XX 功能" → addosmani 六阶段自动路由
+- **中文一条龙**：`/br-full-dev 帮我开发登录注册功能` → BuildRail 全自动
+- **修 bug**：`/br-bugfix <报错信息>`
+- **UI/风格**：`/apply-aesthetic stripe 让仪表盘像 Stripe` → ux-ui 设计层
+
+> 路由机制详解、日常使用场景示例、各工具差异与常见问题见 **[docs/USAGE.md](docs/USAGE.md)**。
+
+## 更新
+
+```bash
+git pull                            # 拉取本包最新版
+node cli/install.js --dry-run       # 预览变更
+node cli/install.js                 # 覆盖式更新（标记块幂等，不重复追加）
+```
+
+## 卸载
+
+删除对应配置目录下本包内容，并删除带 `<!-- fullstack-agent-skills:start/end -->` 标记的指令片段。各工具具体路径见上方表格。
+
+## 路由规则
+
+- **一个主路由**：addosmani 六阶段为唯一自动路由；禁止同时运行两套完整方法论
+- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**subagent/worktree** 参考 superpowers（不激活）
+- 完整规则见 [config/agents-rules.md](config/agents-rules.md)
+
+## 开发
+
+```bash
+node cli/install.js --help   # 安装器帮助
+# 测试: 见 .buildrail/plans 中的验证步骤
+```
+
+## 致谢
+
+本包是对三个优秀开源项目的工作流整合，特别致谢 BuildRail 的安装器模式、addosmani 的六阶段工程方法论、ux-ui 的设计体系与 superpowers 的方法论参考。本包未修改上游技能内容。
+
+## License
+
+本包 MIT（见 [licenses/LICENSE](licenses/LICENSE)）；上游内容版权归原作者所有（见 [licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md)）。
