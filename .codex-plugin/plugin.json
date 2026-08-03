@@ -1,7 +1,7 @@
 {
   "plugin": {
     "name": "fullstack-agent-skills",
-    "version": "1.0.0",
+    "version": "0.1.1",
     "description": "全栈开发工作流技能包（addosmani + BuildRail + ux-ui）",
     "skills": "./skills",
     "hooks": {}
