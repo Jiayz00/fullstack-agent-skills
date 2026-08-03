@@ -315,6 +315,58 @@ robocopy /tmp/as/skills D:\fullstack-agent-skills\skills /E   # 或 rsync -a
 
 > 注意：不打包 cangjie-skill、backend/frontend/integration 等用户私有技能（版权归属不明）。
 
+### 9.4 版本与发布（双轨制）
+
+> **核心原则：PR 与 Release 分离。** 日常修改一律走流程 A（PR，手动 merge），**不**自动发版；仅当维护者**显式给出 release 指令**时才执行流程 B。**PR 绝不自动 merge**，必须由维护者手动确认。
+
+#### 流程 A：日常变更（PR 流程，默认）
+
+适用于：bug 修复、功能增强、文档更新、上游快照同步等所有非版本发布的变更。
+
+1. 本地 `npm test` 全绿
+2. 建分支（`fix/`、`feat/`、`docs/`、`chore/` 前缀）→ commit → push
+3. 创建 PR → 等 CI 通过（Node 18/20/22）
+4. **维护者手动 review 并 merge**（AI 不自动 merge）
+5. merge 后删除远端分支
+
+**文档改动范围**：只改与本次变更直接相关的文件；`CHANGELOG.md` 的改动记入 `[Unreleased]` 段，**不**创建新版本条目；**不**改 version、**不**打 tag、**不**建 release。
+
+#### 流程 B：版本发布（Release 流程，仅显式指令）
+
+适用于：维护者明确要求发版时（说"发布 / release / 发版 / 打 tag / 出个版本"）。无指令不得执行。
+
+1. 前置：待发布变更已合并到 main（可先走流程 A，或随 release 分支一次 PR 合并——同样手动 merge）
+2. 更新 `CHANGELOG.md`：`[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`
+3. 更新 `package.json` 的 `version`
+4. 本地 `npm test` 全绿 → push → PR → **手动 merge**
+5. `git tag vX.Y.Z` → push → `gh release create vX.Y.Z --title "vX.Y.Z — <一句话>" --notes-file <说明>`
+
+**四者一致性**：CHANGELOG 版本条目 = package.json version = git tag = Release title 中的版本（必须全部相等）。
+
+**语义化版本**：`patch`=bug 修复 / `minor`=新功能（向后兼容）/ `major`=破坏性变更。
+
+**文档改动范围**：必须改 `CHANGELOG.md` 与 `package.json`（version）；README/docs 提及版本处如有变化同步；Release notes 内容基于 CHANGELOG 对应条目。
+
+#### 提交与说明规范
+
+**commit message**（conventional commits，中文摘要）：
+```
+feat: 新增 XX 功能        # 类型: 一句话摘要（动词开头）
+fix: 修复 XX 问题
+docs: 更新 XX 文档
+ci: 调整 XX 流水线
+```
+
+**PR 描述**（中文）：
+```
+## 概要
+## 内容
+## 验证        # 勾选：npm test / CI / 其他
+## 待办 / 备注
+```
+
+**Release notes**：基于 CHANGELOG 条目，按"新增 / 修复 / 变更 / 移除"分类。
+
 ---
 
 ## 10. 常见问题
