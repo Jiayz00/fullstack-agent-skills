@@ -82,7 +82,13 @@ description: |
 - 默认推断：列出现状组件，问"保留哪些、新增哪些、替换哪些"
 
 ### 4. 视觉风格 Style Direction
-- **首问参照物**："有没有你喜欢的网站/产品？链接/截图/名字都行"（截图→交接给 image-to-code）
+- **首问参照物**："有没有你喜欢的网站/产品？链接/截图/名字都行"（截图→交接给 image-to-code；URL/想借鉴风格→同样交接给 image-to-code 走 DNA 诊断流程）
+- **先定页面 register（吸收自 Impeccable/Hallmark）**：这个页面访客的成功是什么？决定风格优先级——
+  - **Persuade 说服**：访客决定并行动（落地页/营销/定价/活动页）——设计即产品，夺注意力
+  - **Operate 操作**：访客完成任务（应用 UI/仪表盘/编辑器/设置）——可扫性/一致性/原生预期优先，克制表达
+  - **Read 阅读**：访客理解某物（文档/文章/指南/更新日志）——结构服务于理解
+  - **Experience 体验**：访客身处作品本身（作品集/画廊/展示）——工件从第一屏引领
+  - register 由**页面**决定而非产品（工具型产品的落地页仍是 Persuade）；明确后按 register 收窄下方风格选项
 - 无参照 → 6 原型选项：
   - 高级感 High-End Agency（Linear/Apple/Stripe/vercel）
   - 编辑简约 Editorial Minimalism（Notion/warm-editorial/kami）
@@ -160,7 +166,8 @@ description: |
 
 | 情况 | 交接给 | 触发词 |
 |---|---|---|
-| 用户给了参考截图 | image-to-code | "把参考图转成代码" |
+| 用户给了参考截图/URL，想借鉴风格 | image-to-code（DNA 诊断先行，三选一：build / lock design.md / 仅诊断） | "像参考图/这个站那样" |
+| 用户给了参考截图，直接要成品代码 | image-to-code | "把参考图转成代码" |
 | 风格方向已定 | apply-aesthetic \<系统名\> 或 design-tokens | "按 XX 风格落地" |
 | 要正式规格文档 | spec-driven-development | "写成 PRD" |
 | 需要组件规范 | design-component | "设计 XX 组件" |

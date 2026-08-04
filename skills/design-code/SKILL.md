@@ -20,6 +20,18 @@ Render components into a target framework via the adapter system.
 ## Output rules (mandatory)
 Use tokens (never hardcode) · include a11y on every interactive element · handle all applicable of the 8 states · support dark mode at the semantic layer · mobile-first · honor reduced motion · **deliver complete files, no placeholders** (`workflows/redesign-audit.md` → Output Completeness).
 
+## 分工边界（与 frontend-ui-engineering / design-component 防重复）
+
+| 场景 | 用谁 |
+|---|---|
+| 组件/页面**视觉规格**（anatomy/变体/8 态/token 映射）先行 | `design-component` |
+| 按规格**渲染成具体框架代码**（React/Tailwind/SwiftUI/Vue…adapter 系统） | **本技能 design-code** |
+| 前端**工程**：组件架构/state 管理/数据流/可访问架构/整体页面交互 | `frontend-ui-engineering` |
+| 视觉方向/风格落地到 token | `apply-aesthetic` |
+| 参考图/URL 提取设计 DNA 并生成代码 | `image-to-code` |
+
+本技能管"token 驱动的渲染正确性"；f-ui-e 管"工程与状态架构"。同一个按钮的样式细节归本技能，数据流与页面级 state 归 f-ui-e。两技能都含"避 AI 味"检查——本技能引用 `references/anti-slop-checklist.md` 的诚实文案/伪 chrome 门禁，f-ui-e 的 `Avoid the AI Aesthetic` 表管生成期习惯，互补不重复。
+
 ## Verification (mandatory before declaring done)
 Code is the highest-stakes output — self-check every time:
 1. **No hardcoded values** — every color/size/radius/shadow/duration/**font** traces to a token (CSS var / theme key / asset). Run `scripts/lint_hardcodes.py` over the output; zero raw hex/px/ms AND zero raw Tailwind palette utilities (`bg-gray-500`, `text-blue-600`) — use semantic utilities/tokens (`bg-surface`, `text-primary`). Run `scripts/validate_theme_refs.py` so every `var(--…)` resolves to a defined theme token (no floating tokens). One allowed exception: 3rd-party theme-config (MUI/Mantine) mapping our tokens INTO their API.
@@ -34,4 +46,5 @@ Code is the highest-stakes output — self-check every time:
 10. **No emoji as icons** — use a real icon set (default **lucide**) as inline SVG with `currentColor`; never an emoji, including in JS that swaps a label (swap the `<svg>`, not a text/emoji string). Mentally run `scripts/lint_taste.py` (it flags emoji-as-icon).
 11. **Destructive confirmation UX** — irreversible actions (delete account/data, anything stated "cannot be undone") need real friction per WCAG 3.3.4 / 3.3.6: a confirmation dialog whose **confirm button restates the action** ("Delete account", not "Delete"/"OK"/"Yes") and, for high-stakes, a **type-to-confirm** step. See `examples/sample-app/preview.html` and `content/voice-tone.md`.
 12. **Taste pre-flight** — run the 12-point aesthetic check in `taste/design-taste.md` and, for any rendered HTML, `node scripts/taste_audit.mjs <file>` (render-based: flags timid type-scale contrast, uniform repetition, over-wide measure, palette sprawl). Taste is heuristic — treat findings as a strong signal and pair with a real screenshot review; it is NOT auto-provable like correctness.
-13. **Run the gates, then report (mandatory).** Before declaring done, RUN `node scripts/verify_states.mjs <file>` + `--dark` (every element, default/hover/focus) and `node scripts/accuracy_report.mjs`; report their actual output. Never type a contrast number or "100%" you didn't just measure (CLAUDE.md → Verification Protocol).
+13. **Honest copy + no re-drawn chrome (acceptance gates `references/anti-slop-checklist.md`)** — never invent metrics, testimonials, logos, or case-study counts to fill a layout (use `—` + labelled placeholder, ask the user, or restructure); never hand-build fake browser/phone/IDE chrome around content (use a real screenshot in a `<figure>` or let the content stand). These are non-negotiable before handoff.
+14. **Run the gates, then report (mandatory).** Before declaring done, RUN `node scripts/verify_states.mjs <file>` + `--dark` (every element, default/hover/focus) and `node scripts/accuracy_report.mjs`; report their actual output. Never type a contrast number or "100%" you didn't just measure (CLAUDE.md → Verification Protocol).

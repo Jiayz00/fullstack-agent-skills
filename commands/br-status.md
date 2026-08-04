@@ -38,7 +38,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 **状态**：{进行中 / 已完成 / 失败 / 已中止}
 **时间**：{started_at} 起，{updated_at} 最后更新
 
-### 进度：{stats.done}/{stats.total} 完成，{stats.skipped} 跳过，{stats.failed} 失败
+### 进度：{stats.done}/{stats.total} 完成，{stats.needs_fix} 待修复，{stats.skipped} 跳过，{stats.failed} 失败
 
 当前阶段：{phase.label}
 
@@ -54,18 +54,48 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 ### 产物
 - 设计/需求：{artifacts.idea}（若已生成）
 - 实现计划：{artifacts.plan}（若已生成）
+- 审查基线：BASE = {base}（若已记录）
+
+---
+
+## 第三步：渲染审查结论与问题账本
+
+如果 `review` 字段存在（大审查已跑），追加：
+
+```markdown
+### 代码审查结论
+
+**verdict**：{pass=通过 / conditional=通过(含记账) / conditional_with_debt=通过(需用户豁免债务) / block=未通过}
+**轮次**：{review.rounds} 轮
+**问题**：Critical {N} / HIGH {N} / MEDIUM {M} / LOW {L}（M/L 由 review.issues[] 现算；C/H 来自 critical_count/high_count）
+
+{若 review.unresolved 非空}：**未决问题**：{逐条列出 id + 摘要，提示升级用户/转 debt}
+{若 review.debt 非空}：**债务**：{逐条列出 id + 摘要 + waived 状态，需用户显式豁免后才可提交}
+```
+
+### 问题账本（{review.issues 条数} 条）
+
+| id | 来源 | 严重度 | 状态 | 描述 |
+|----|------|--------|------|------|
+| review-issue-1 | 任务级/大审查 | Critical | fixed | 密码明文传给日志 |
+| review-issue-2 | 大审查 | High | unresolved | ... |
+
+状态：`open` 待处理 / `fix_pending` 已修待复检 / `fixed` 已确认 / `parked` 搁置 / `deferred` 延期 / `unresolved` 未决。（债务不在此列，单独渲染在"债务"节，来自 `review.debt[]`。）
+
+> 渲染端对缺失字段容错（显示"—"不崩溃，见异常处理）。
 ```
 
 **任务状态图标映射**（统一全项目）：
 - `pending` → ⏳ 待开始
 - `in_progress` → 🔄 进行中
 - `done` → ✅ 完成
+- `needs_fix` → ⚠️ 待修复（审查复检轮发现该任务 C/H，已重新打开）
 - `skipped` → ⏭️ 跳过
 - `failed` → ❌ 失败
 
 ---
 
-## 第三步：渲染自动决策清单（仅全自动路径 A）
+## 第四步：渲染自动决策清单（仅全自动路径 A）
 
 如果 `run.path === "full-auto"` 且 `auto_decisions` 非空，追加：
 
@@ -82,7 +112,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 
 ---
 
-## 第四步：展开诊断（仅 `/br-status latest` 或有 skipped/failed 时）
+## 第五步：展开诊断（仅 `/br-status latest` 或有 skipped/failed 时）
 
 **默认行为**：只要存在 skipped/failed 任务，**自动展开**它们的诊断（即使用户没加 `latest`）——因为这是用户最需要知道"为什么坏了"的场景。
 
@@ -100,6 +130,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 **建议下一步**：
   - {next_steps[0]}
   - {next_steps[1]}
+{若 failure.residue 非空}：**残留文件**（已回滚失败任务，若残留会从大审查 diff 排除）：{residue 列表}
 ```
 
 渲染完成后追加一句**可操作的引导**：
@@ -108,7 +139,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 
 ---
 
-## 第五步：完成态摘要（status 非 running 时）
+## 第六步：完成态摘要（status 非 running 时）
 
 如果 `run.status === completed`：
 

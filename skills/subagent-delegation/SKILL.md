@@ -17,6 +17,7 @@ description: |
 本技能**只是执行引擎**，不拥有完整生命周期：
 
 - 只消费 `planning-and-task-breakdown` 产出的计划（addosmani 六阶段路径）；BuildRail 的 br-* 计划由 `/run` 命令按 br-* 工作流执行，不走本技能
+- **BuildRail 流的子代理审查豁免**：`/run` 的任务级 review 与 `br-review` 的大审查复检轮会自行派发 read-only 子代理（参照 `br-scope-check` 先例），**自包含定义、不继承本技能的生命周期/账本/修复循环**；两套子代理用法互不干扰
 - **不做**需求确认（`spec-driven-development`）、**不做**任务拆分（`planning-and-task-breakdown`）、**不做**终审（`code-review-and-quality`）、**不做**交付（`shipping-and-launch`）
 - 终审与收尾**委托**给上述既有技能，本技能不重复实现收尾方法论
 - 本技能方法论改编自 [obra/superpowers](https://github.com/obra/superpowers) 的 `subagent-driven-development` 与 `dispatching-parallel-agents`（MIT），**自包含内联**，不依赖其仓库脚本
@@ -81,6 +82,8 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 
 每个任务：**派发 → 处理报告 → 验收 → 修复循环 → 记账 → 标完成**。
 
+**opencode 侧边栏实时同步（todo-first 硬门禁）**：每完成一个可独立验证的阶段（每轮修复、每次验收、任务标完成）后、进入下一阶段前，**必须先调用 `todowrite` 更新侧边栏**（对应任务推进/标 completed），禁止攒批到任务序列末尾；压缩后先读 ledger 重建 todo 列表再继续。
+
 ### 4.1 派发 implementer
 
 派发前记下 `BASE = git rev-parse HEAD`（验收要对比 diff）。用各工具的内置通用子代理当 implementer（见第七节）。**同一时间只派一个 implementer**——并行 implementer 改同一仓库会互相覆盖。
@@ -99,14 +102,16 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 ### 4.3 验收（review）
 
 - 把 diff 交给 reviewer（read-only 子代理），reviewer 输入：brief 文件、报告文件、review 包（diff 文件路径）、全局约束
-- 验收两票都要：**spec 合规（需求全覆盖）** + **质量（无 Critical/Required 未决项；"Important/Required" 为本技能对 reviewer 阻塞级问题的内部档位，对应 `code-review-and-quality` 的 Required 及更高级别）**
+- 验收两票都要：**spec 合规（需求全覆盖）** + **质量（无 Critical/HIGH 未决项；"HIGH" 对应 `code-review-and-quality` 的统一 5 级严重度的 HIGH 及以上）**
 - 不给 reviewer 开放式指令（"检查所有使用处"）；不预判结论（"不要标记 X"是违规预判）；不要求重跑 implementer 已跑过的测试
 - **验收标准即计划里该任务的验收标准**，逐条核对
 - Minor 问题记账本为 deferred-minor，不进入修复循环
 
 ### 4.4 修复循环（最多 5 轮）
 
-触发：spec ❌、Critical/Important 问题、确认的缺口。**每个修复轮 = 1 次修复派发 + 1 次范围化复查**。
+> **术语对照**：本技能=**修复轮**（子代理单任务修复，第 5 轮停止派发）；`br-review`=**复检轮**（代码审查，第 5 轮按严重度 block/conditional_with_debt（任何 Critical 即时 block））；`br-scope-check`=**视角轮**（计划冲突审查，第 5 轮记 tradeoff 不阻塞）。三处"上限 5 轮"语义不同，勿串用。
+
+触发：spec ❌、Critical/HIGH 问题、确认的缺口。**每个修复轮 = 1 次修复派发 + 1 次范围化复查**。
 
 - **第 1-3 轮**：resume 原 implementer，把 open findings 逐字给它（它的上下文还在）
 - **第 4-5 轮**：换一个**更强的模型**的全新 implementer，带 brief/report/findings，说明"前一个 implementer 试了 N 次，现在归你"

@@ -27,6 +27,24 @@ Measure before optimizing. Performance work without measurement is guessing — 
 | **INP** (Interaction to Next Paint) | ≤ 200ms | ≤ 500ms | > 500ms |
 | **CLS** (Cumulative Layout Shift) | ≤ 0.1 | ≤ 0.25 | > 0.25 |
 
+## UI / Design-System Performance (frontend specifics)
+
+> Merged from the ux-ui `performance` skill — the UI-specific increments on top of the generic frontend guidance below. Treat performance as an accessibility concern: slow/janky UIs fail low-end devices and slow networks first.
+
+**Animation performance:**
+- Animate `transform` and `opacity` only — never layout properties (width/height/margin/padding force reflow).
+- Use `will-change` sparingly and only during the animation; remove it after.
+- Durations 100–300ms (`tokens/motion.json`); always honor `prefers-reduced-motion`.
+
+**Runtime cost of the design system:**
+- Prefer CSS over JS for state styling (`:hover` / `:focus-visible` / `[data-state]`) to keep INP low.
+- Tree-shake component libraries; import per-component, not the whole barrel.
+- Watch CSS-in-JS runtime cost — prefer zero-runtime/compiled approaches where INP matters.
+
+**Layout-shift prevention (zero CLS on load):**
+- Size skeletons to the **final** content dimensions (via `aspect-ratio` tokens / explicit width-height), so a loaded state doesn't push the page.
+- Never inject content above existing content; reserve media space before it loads.
+
 ## The Optimization Workflow
 
 ```

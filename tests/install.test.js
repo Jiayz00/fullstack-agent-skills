@@ -13,8 +13,8 @@ const path = require('path');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const inst = require(path.join(PKG_ROOT, 'cli', 'install.js'));
 
-// 技能总数 = 上游快照 51 + 包自有 3（subagent-delegation / yagni-decision-ladder / frontend-requirement-interview）
-const EXPECTED_SKILL_COUNT = 54;
+// 技能总数 = 上游快照 50 + 包自有 3（subagent-delegation / yagni-decision-ladder / frontend-requirement-interview）
+const EXPECTED_SKILL_COUNT = 53;
 
 let tmpRoot;
 let tmpProj;
@@ -84,7 +84,7 @@ test('global 安装: opencode 技能/命令/引用/规则/配置齐全', () => {
 
   assert.strictEqual(fs.readdirSync(skills).length, EXPECTED_SKILL_COUNT, `${EXPECTED_SKILL_COUNT} skills`);
   assert.strictEqual(fs.readdirSync(commands).filter(f => f.endsWith('.md')).length, 13, '13 commands');
-  assert.strictEqual(fs.readdirSync(refs).length, 7, '7 references');
+  assert.strictEqual(fs.readdirSync(refs).length, 9, '9 references');
   assert.ok(fs.readFileSync(agentsMd, 'utf8').includes(inst.MARK_START), '规则已写入');
   const cfg = JSON.parse(fs.readFileSync(config, 'utf8'));
   assert.ok(cfg.permission.external_directory['~/.config/opencode/**'] === 'allow', 'permission 已合并');

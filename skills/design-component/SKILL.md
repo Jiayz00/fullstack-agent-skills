@@ -14,6 +14,7 @@ Produce a complete component specification matching the project format.
 4. Map every value to tokens (`tokens/*.json`) — sizes via `sizing.json`, states via `states.json`.
 5. Apply visual judgment from `taste/design-taste.md` (states, focus, no slop).
 6. Optional fast start: `python3 scripts/scaffold_component.py "<Name>"` to emit a stub, then fill it in.
+7. Acceptance gates from `references/anti-slop-checklist.md` that apply at component scope: no invented placeholder data/metrics (use `—` + labelled placeholder if a proof slot needs a number you don't have), no re-drawn browser/phone/IDE chrome (a component that wraps a screenshot uses a real `<figure>`), token discipline (every colour/font via `var(--token)`, never inline).
 
 ## Output
 Spec with: anatomy diagram, variants table, sizes table, all 8 applicable states, token mapping, accessibility (role/keyboard/SR), and a note to render via `frameworks/adapter-protocol.md`.

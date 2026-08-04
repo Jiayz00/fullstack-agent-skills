@@ -85,6 +85,8 @@ Each task follows this structure:
 
 **Description:** One paragraph explaining what this task accomplishes.
 
+**Preconditions / current state:** [What the touched files look like now; what must be true when a dependency task completes]
+
 **Acceptance criteria:**
 - [ ] [Specific, testable condition]
 - [ ] [Specific, testable condition]
@@ -94,13 +96,19 @@ Each task follows this structure:
 - [ ] Build succeeds: [the repository's build command]
 - [ ] Manual check: [description of what to verify]
 
+**Verification command:** [Pin the exact command, e.g. `npm test -- tests/foo.test.ts`, instead of letting verification guess]
+
+**Impact & conflict notes:** [Renames / interface changes / deleted behavior — what existing files or modules this breaks]
+
+**Risk / rollback:** [Risk points + how to roll back on failure]
+
 **Dependencies:** [Task numbers this depends on, or "None"]
 
 **Files likely touched:**
 - `src/path/to/file.ts`
 - `tests/path/to/test.ts`
 
-**Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
+**Estimated scope:** [XS: 1 file | S: 1-2 files | M: 3-5 files | L: 5-8 files (break by default, keep only with reason) | XL: 8+ files (must be broken)]
 ```
 
 ### Step 5: Order and Checkpoint
@@ -122,6 +130,16 @@ Add explicit checkpoints:
 - [ ] Review with human before proceeding
 ```
 
+### Step 6: Conflict Self-Check Before Implementation
+
+Before implementation starts, run a conflict self-check against the existing project — fill the **Conflict Review Result** section in the plan:
+
+- **Code-level conflicts:** architecture pattern clashes, breaking existing functionality (per task: renames / interface changes / deleted behavior), naming/symbol clashes, data model / API contract mismatches, dependency/config conflicts, reinventing existing wheels
+- **Package-level consistency** (when the change is to a skills/tools package): unique skill names, config-variant sync (all routing variants contain the reference; the pure config file stays untouched), test assertions and skill counts, CHANGELOG/docs/license sync
+- **Reasonableness:** scope/complexity/timing vs the dependency graph, self-consistency of acceptance criteria and Not Doing
+
+Run it multi-round, multi-role, multi-angle, **up to 5 rounds** (round-robin perspectives: engineering → architecture → design system → package maintainer → adversarial), fixing Critical/High after each round. Unresolved issues after round 5 are recorded as tradeoffs in the plan — they don't block implementation but must be visible.
+
 ## Task Sizing Guidelines
 
 | Size | Files | Scope | Example |
@@ -132,7 +150,7 @@ Add explicit checkpoints:
 | **L** | 5-8 | Multi-component feature | Search with filtering and pagination |
 | **XL** | 8+ | **Too large — break it down further** | — |
 
-If a task is L or larger, it should be broken into smaller tasks. An agent performs best on S and M tasks.
+If a task is L-sized (5-8 files), it should be broken into smaller tasks by default; it may be kept only with an explicit reason documented in the plan. XL (8+) must be broken. An agent performs best on S and M tasks.
 
 **When to break a task down further:**
 - It would take more than one focused session (roughly 2+ hours of agent work)
@@ -158,6 +176,10 @@ Create the `tasks/` directory if it does not exist. These paths are the conventi
 ## Architecture Decisions
 - [Key decision 1 and rationale]
 - [Key decision 2 and rationale]
+
+## Conflict Review Result
+[Filled by the conflict review before implementation — check the plan against the existing project: architecture conflicts, breaking existing functionality, naming/symbol clashes, data model/API contract mismatches, dependency/config conflicts, reinventing existing wheels; plus package-level consistency (unique skill names, config-variant sync, test assertions, CHANGELOG/docs/license sync). Run multi-round, multi-role, multi-angle (up to 5 rounds); fix Critical/High before implementation, record the rest as tradeoffs.]
+- [ ] [Conflict 1]: [resolved / tradeoff]
 
 ## Task List
 
@@ -197,7 +219,7 @@ Create the `tasks/` directory if it does not exist. These paths are the conventi
 When multiple agents or sessions are available:
 
 - **Safe to parallelize:** Independent feature slices, tests for already-implemented features, documentation
-- **Must be sequential:** Database migrations, shared state changes, dependency chains
+- **Must be sequential:** Database migrations, shared state changes, and any two tasks that modify the same file (execution-time conflict; don't mark a fake dependency, but schedule them serially and note the same-file conflict)
 - **Needs coordination:** Features that share an API contract (define the contract first, then parallelize)
 
 ## Common Rationalizations
@@ -225,8 +247,9 @@ Before starting implementation, confirm:
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
 - [ ] Task dependencies are identified and ordered correctly
-- [ ] No task touches more than ~5 files
+- [ ] No task touches more than ~5 files (L kept only with an explicit reason)
 - [ ] Checkpoints exist between major phases
+- [ ] **Conflict Review Result is filled** (plan vs existing project; Critical/High resolved, the rest recorded as tradeoffs) — note this built-in self-check is a degraded form (same-agent self-review); escalate complex changes to real multi-role review with subagents (the `br-scope-check` methodology)
 - [ ] The human has reviewed and approved the plan
 
 ## See Also

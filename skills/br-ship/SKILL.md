@@ -1,4 +1,5 @@
 ---
+name: br-ship
 description: 发布环节。提交并推送已审查通过的代码（需用户确认）。
 ---
 
@@ -9,10 +10,25 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 ## 运行状态约定
 
 本 skill 启动时按 `shared/state-schema.md` 的写入契约初始化/更新 `.buildrail/state.json`：
-- 若无活跃 run（state.json 不存在或 `run.status !== "running"`）→ 视为入口（用户单独 `/br-ship`），覆盖式初始化：`run.command: "br-ship"`、`run.path: "step"`、`phase.current: "ship"`、`phase.label: "发布"`
-- 若已有活跃 run（被 `/br-full-dev` / `/br-bugfix` / `/br-iterate` / `/run` 编排调用）→ 不覆盖 run，只推进 phase 到 ship
-- 发布前检查 `review.verdict`：若为 `"block"` → 禁止发布，提示有 Critical/HIGH 未修
+- **编排判定**：若 state 存在且（`run.path === "full-auto"` ∨ `run.status === "running"` ∨ `run.phase.current ∈ {execute, review, bugfix, iterate}`）→ **不覆盖 run**，只推进 phase 到 ship（保留 full-auto 标志与 run.command，防 full-dev 阶段 5 被误判独立入口）
+- 否则（无活跃 run，用户单独 `/br-ship`）→ 覆盖式初始化：`run.command: "br-ship"`、`run.path: "step"`、`phase.current: "ship"`、`phase.label: "发布"`
+- 发布前检查 `review` 字段（见下方门禁规则）：
+  - `review` 缺失 **或 `review.verdict` 缺失**（未跑大审查）→ **提示"尚未通过 /br-review 代码审查，确认发布？"**（与第零步的提交确认**合并为一次询问**；此提示属**用户覆盖型软门禁**，非硬停）
+  - `global_check` 存在且含失败项 → **禁止发布**（硬门禁），提示先修复全量验证失败
+  - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有 Critical（任何类）/安全类 High/未决 C-H 未修
+  - `review.verdict === "conditional_with_debt"` → 校验 `review.debt` **非空且逐条 `waived=true`**，且豁免时把用户原话写入 `debt[].waived_by`（证据链，防模型自标豁免）；否则禁止发布
 - 发布完成：`run.status: "completed"`、`run.updated_at`
+
+## 门禁规则（verdict 四态）
+
+| 条件 | 放行 |
+|---|---|
+| `review` 缺失 或 `review.verdict` 缺失 | 提示"尚未通过 /br-review"，询问确认 |
+| `global_check` 有失败项 | 禁止发布，先修复全量验证 |
+| `pass` | 放行 |
+| `conditional` | 放行（附记账列表） |
+| `conditional_with_debt` | 需用户对 debt 逐条显式豁免（写 `debt[].waived=true`）后放行 |
+| `block` | 禁止发布，升级用户 |
 
 ## 职责
 1. **向用户汇报本次改动并请求确认**（人工把关 human-in-the-loop，不自动提交）
@@ -35,7 +51,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 
 1. **做了什么**：本次实现/修复的功能点（X / Y / Z），简明列出。
 2. **改了哪些文件**：文件列表 + 每个文件的一句话改动概述（如 `src/auth.ts — 新增登录校验逻辑`）。
-3. **审查结果**：五轴审查（正确性/可读性/架构/安全/性能）各轴结论，有无遗留问题或技术债。
+3. **审查结果**：五轴审查各轴结论 + verdict（pass/conditional/conditional_with_debt/block）；**未决问题 unresolved 与债务 debt 数量**（如有则逐条列出摘要）。
 4. **当前状态**：明确告知"以上改动都还在缓存区（工作区），**尚未提交**"。
 
 ### 请求确认
