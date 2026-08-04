@@ -23,12 +23,13 @@
 
 ```
 fullstack-agent-skills/
-├── skills/                    # 53 个技能（SKILL.md 标准格式）
+├── skills/                    # 54 个技能（SKILL.md 标准格式）
 │   ├── (24 个无前缀)          # addyosmani 六阶段全流程
 │   ├── br-* / idea            # BuildRail 基础技能
 │   ├── design-* 等 17 个      # ux-ui 设计层
 │   ├── subagent-delegation    # 本包自有：子代理自主委派（执行引擎）
-│   └── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
+│   ├── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
+│   └── frontend-requirement-interview # 本包自有：改前端需求含糊时现状盘点+十维澄清
 ├── commands/                  # 13 个 BuildRail 中文命令
 ├── references/                # 7 个 addyosmani 检查清单
 ├── config/
@@ -57,7 +58,7 @@ fullstack-agent-skills/
 | plugin87/ux-ui-agent-skills | 17 技能 + 设计 kit | UI 风格/设计系统/无障碍 |
 | obra/superpowers | 方法论文档（vendor） | 方法论已被吸收进 `subagent-delegation`，仅深度参考 |
 | DietrichGebert/ponytail | YAGNI 阶梯规则集（vendor） | 方法论已被吸收进 `yagni-decision-ladder`，仅深度参考 |
-| 本包自有 | `subagent-delegation`、`yagni-decision-ladder` | 子代理委派 + 写前最小化（执行引擎/行为） |
+| 本包自有 | `subagent-delegation`、`yagni-decision-ladder`、`frontend-requirement-interview` | 子代理委派 + 写前最小化 + 前端需求澄清（执行引擎/行为） |
 
 ---
 
@@ -124,7 +125,7 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 ### 2.5 安装了什么
 
-- **skills**：53 个技能 → 工具的全局技能目录
+- **skills**：54 个技能 → 工具的全局技能目录
 - **commands**：13 个命令 → 工具的命令目录（Cursor 无命令机制，改为生成路由规则）
 - **references**：7 个检查清单 → 配置根目录 `references/`
 - **路由规则**：追加到 AGENTS.md / CLAUDE.md / GEMINI.md 等（带标记块，幂等）
@@ -152,7 +153,7 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 | 阶段 | 触发条件 | 技能 |
 |---|---|---|
-| DEFINE | 新项目/功能/模糊需求 | `spec-driven-development`；需求含糊先 `interview-me` / `idea-refine` |
+| DEFINE | 新项目/功能/模糊需求 | `spec-driven-development`；需求含糊先 `interview-me` / `idea-refine`；**改前端/UI 且需求含糊先 `frontend-requirement-interview`**（现状盘点+十维澄清） |
 | PLAN | 有 spec 需拆任务 | `planning-and-task-breakdown` |
 | BUILD | 实现 | `incremental-implementation` + `test-driven-development`；UI 用 `frontend-ui-engineering`；API 用 `api-and-interface-design`；框架决策用 `source-driven-development` |
 | VERIFY | 测试/调试 | `browser-testing-with-devtools`、`debugging-and-error-recovery` |
@@ -205,6 +206,22 @@ superpowers 完整技能仍以参考形式存在（不作为独立活跃技能�
 
 ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能），需要深度细节时参考 `<配置根>/vendor/ponytail/`（`AGENTS.md`、`skills/`）。
 
+### 3.6 前端需求澄清（改前端但说不清）
+
+**轻量常驻规则**：改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须先澄清再动手，不得跳过——①读现有代码确认现状；②按十维（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+数据/交互/文案澄清；③产出需求清单逐项确认；④明确后进入 `spec-driven-development` 或 `frontend-ui-engineering`。深度流程见 `frontend-requirement-interview` 技能（现状盘点+模糊词翻译+《UI 修改需求清单》模板）。
+
+**边界分工**（防技能冲突）：
+
+| 场景 | 路由 |
+|---|---|
+| 改前端/UI 且需求含糊 | `frontend-requirement-interview`（先澄清） |
+| 全栈/新项目需求含糊 | interview-me → spec-driven-development（其中前端部分再走本技能） |
+| 修改已明确具体 | frontend-ui-engineering 直接实现 |
+| 系统性升级现有 UI | redesign |
+| 明确风格诉求（像 stripe） | apply-aesthetic |
+| 通用（非前端）需求含糊 | interview-me |
+| 显式 `/br-*` 命令 | BuildRail |
+
 ---
 
 ## 4. 日常使用场景
@@ -254,6 +271,19 @@ ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能�
 
 > 子代理派发是模型的**工作方式**，不是用户命令。无需用户显式触发；也无需为单文件改动派发子代理。
 
+### 4.6 改前端但说不清需求（前端需求澄清）
+
+```
+用户: 我想改一下我的落地页，让它更有高级感，但具体怎么改我说不太清楚
+→ AI: 加载 frontend-requirement-interview
+   · 第 0 步现状盘点：读现有代码，把布局/组件/样式翻译成术语向用户确认
+   · 十维澄清（一问一答）：范围→布局→组件→风格（先问参照物，再给 6 原型/设计系统）
+     →色彩→排版→密度→状态→响应式→无障碍，每问给术语选项，容"你推荐"
+   · 补充问：数据来源 / 交互行为 / 内容文案
+   · 产出《UI 修改需求清单》逐项确认（打勾/修改/跳过）
+→ 确认后交接：风格已定→apply-aesthetic / 直接实现→frontend-ui-engineering / 要规格→spec-driven-development
+```
+
 ---
 
 ## 5. 各工具适配说明
@@ -288,7 +318,7 @@ node cli/install.js               # 覆盖式更新
 
 删除以下内容（按工具不同路径有差异，见 [第 5 节](#5-各工具适配说明)）：
 
-1. 技能目录中本包的 53 个技能目录
+1. 技能目录中本包的 54 个技能目录
 2. 命令目录中本包的 13 个 .md
 3. 配置根目录 `references/`（如无其他用途）
 4. `vendor/` 目录（ux-ui-agent-skills、superpowers）

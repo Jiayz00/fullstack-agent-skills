@@ -4,6 +4,20 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- 新增 `frontend-requirement-interview` 技能（第 54 个，本包自有）：改前端/UI 但需求含糊、说不出专业术语时，先读现有代码做现状盘点，再按十维澄清（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+ 数据/交互/文案补充，把模糊想法翻译成术语，产出《UI 修改需求清单》逐项确认后交接下游（spec-driven-development / frontend-ui-engineering / apply-aesthetic / image-to-code）。只澄清需求不写码
+- 新增 `tests/config-sync.test.js` 前端澄清常驻行标记断言（`FRONTEND_CLARIFY_MARKER`，5 个路由 config 变体均含且 opencode.json 不含）
+
+### 变更
+- config 5 个路由变体（agents-rules/claude/gemini/windsurf/cursor）DEFINE 阶段挂载 `frontend-requirement-interview`；新增轻量常驻规则「改前端/UI 前先做十维澄清」（内嵌最小清单，弱技能发现工具也能执行）；分层路由决策新增前端澄清与 interview-me/redesign/apply-aesthetic 的边界分工表
+- `tests/install.test.js` 技能总数断言 53 → 54、`tests/config-sync.test.js` 自有技能数组 2 → 3
+
+### 文档
+- docs/USAGE.md 新增 3.6「前端需求澄清（改前端但说不清）」与 4.6「改前端但说不清需求」场景；技能数 53→54（3 处）
+- README.md 路由规则与使用示例更新（`frontend-requirement-interview`）
+
 ## [0.2.0] - 2026-08-03
 
 ### 新增

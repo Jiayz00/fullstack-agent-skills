@@ -24,7 +24,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 当任务未显式指定命令时，按以下映射自动选择技能：
 
-- DEFINE（需求/技术栈/风格确认）→ `spec-driven-development`（PRD 含 Tech Stack / Code Style 段）；需求含糊时先 `interview-me` 或 `idea-refine`
+- DEFINE（需求/技术栈/风格确认）→ `spec-driven-development`（PRD 含 Tech Stack / Code Style 段）；需求含糊时先 `interview-me` 或 `idea-refine`；**改前端/UI 且需求含糊（说不出改什么/怎么改）时先 `frontend-requirement-interview`**（现状盘点+十维澄清，明确后再进入下游）
 - PLAN（任务拆分）→ `planning-and-task-breakdown`
 - BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`；执行已拆计划且存在可独立子任务时用 `subagent-delegation`（模型按规则自主决定是否派发子代理；先按 `subagent-delegation` 决策，不派发时回退 `incremental-implementation` 逐块执行）；写代码前用 `yagni-decision-ladder` 过最小化决策阶梯（轻量常驻见下）
 - VERIFY（验证）→ `browser-testing-with-devtools`、`debugging-and-error-recovery`
@@ -35,12 +35,26 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 **写代码前先过最小化决策阶梯**：不需要则不写（YAGNI）→ 复用代码库已有 → 标准库 → 原生平台 → 已装依赖 → 一行 → 最小可工作。永不因懒惰砍掉：输入校验、防数据丢失、安全、无障碍、明确要求的功能。**本规则只约束代码实现，不影响需求/计划/文档产出。** 深度方法论见 `yagni-decision-ladder` 技能（含安全护栏、`debt:` 记账、one-check 底线）。
 
+**改前端/UI 前先做十维澄清**：改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须先澄清后动手，不得跳过：①读现有代码确认现状；②按十维（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+数据/交互/文案澄清；③产出需求清单逐项确认；④明确后进入 spec-driven-development 或 frontend-ui-engineering。技能：`frontend-requirement-interview`。
+
 ## 分层路由决策
 
 1. **用户显式输入 `/br-*` 命令**（`/br-full-dev`、`/br-bugfix`、`/br-iterate`、`/br-plan`、`/run`、`/br-review`、`/br-ship`、`/br-status`）→ 读本机命令目录 `<name>.md`，执行 BuildRail 工作流（产物写入当前项目根 `.buildrail/`）。不叠加 addyosmani 流程。
 2. **UI / 风格 / 无障碍任务** → 加载 ux-ui 设计层（`design-*`、`a11y-audit`、`apply-aesthetic` 等）。
-3. **其余全栈任务** → addyosmani 六阶段自动路由（主流程）。
-4. **子代理委派** → 执行已拆计划时由模型按 `subagent-delegation` 技能规则**自主决定**是否派发子代理（该技能已吸收 superpowers 方法论，自包含内联）；vendor 中 superpowers 仅作深度参考（worktree/ledger/修复循环细节），不作为独立活跃技能。
+3. **改前端/UI 且需求含糊**（说不出改什么/怎么改）→ 先 `frontend-requirement-interview` 澄清（现状盘点+十维+数据/交互/文案），明确后按分工进入下游；与 interview-me（全栈/新项目含糊）、redesign（系统性改造）、apply-aesthetic（风格已定）按下表分工，勿混淆：
+
+   | 场景 | 路由 |
+   |---|---|
+   | 改前端/UI 且需求含糊 | `frontend-requirement-interview`（先澄清） |
+   | 全栈/新项目需求含糊 | interview-me → spec-driven-development（其中前端部分再走本技能） |
+   | 修改已明确具体 | frontend-ui-engineering 直接实现 |
+   | 系统性升级现有 UI | redesign |
+   | 明确风格诉求（像 stripe） | apply-aesthetic |
+   | 通用（非前端）需求含糊 | interview-me |
+   | 显式 `/br-*` 命令 | BuildRail |
+
+4. **其余全栈任务** → addyosmani 六阶段自动路由（主流程）。
+5. **子代理委派** → 执行已拆计划时由模型按 `subagent-delegation` 技能规则**自主决定**是否派发子代理（该技能已吸收 superpowers 方法论，自包含内联）；vendor 中 superpowers 仅作深度参考（worktree/ledger/修复循环细节），不作为独立活跃技能。
 
 ## 技能内相对路径失效时的映射（全局适配）
 

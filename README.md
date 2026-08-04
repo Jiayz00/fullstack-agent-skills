@@ -77,6 +77,7 @@ codex plugin marketplace add https://github.com/Jiayz00/fullstack-agent-skills.g
 - **中文一条龙**：`/br-full-dev 帮我开发登录注册功能` → BuildRail 全自动
 - **修 bug**：`/br-bugfix <报错信息>`
 - **UI/风格**：`/apply-aesthetic stripe 让仪表盘像 Stripe` → ux-ui 设计层
+- **改前端但说不清需求**：`我想改一下首页让它更好看，但具体改哪我说不清` → 自动加载 `frontend-requirement-interview` 现状盘点+十维澄清，产出需求清单让你逐项确认
 
 > 路由机制详解、日常使用场景示例、各工具差异与常见问题见 **[docs/USAGE.md](docs/USAGE.md)**。
 
@@ -95,7 +96,7 @@ node cli/install.js                 # 覆盖式更新（标记块幂等，不重
 ## 路由规则
 
 - **一个主路由**：addosmani 六阶段为唯一自动路由；禁止同时运行两套完整方法论
-- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）
+- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）；**改前端需求含糊先澄清**由 `frontend-requirement-interview` + 常驻规则执行（现状盘点+十维澄清，明确后再动手，与 interview-me/redesign/apply-aesthetic 边界分工）
 - 完整规则见 [config/agents-rules.md](config/agents-rules.md)
 
 ## 开发

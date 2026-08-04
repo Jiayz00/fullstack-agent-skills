@@ -4,10 +4,10 @@
  * 运行: node --test tests/
  *
  * 校验：
- *   1. 本包自有技能（subagent-delegation / yagni-decision-ladder）存在且 frontmatter 合法
+ *   1. 本包自有技能（subagent-delegation / yagni-decision-ladder / frontend-requirement-interview）存在且 frontmatter 合法
  *   2. 技能目录扫描（镜像 install.js listSkillDirs 逻辑）可发现自有技能且无重名
- *   3. 5 个含路由的 config 变体均含各自有技能引用 + 轻量常驻标记 + ponytail 回退行（opencode.json 无路由内容）
- *   4. opencode.json 保持不动（不含任何自有技能名）
+ *   3. 5 个含路由的 config 变体均含各自有技能引用 + 轻量常驻标记 + 前端澄清常驻行 + ponytail 回退行（opencode.json 无路由内容）
+ *   4. opencode.json 保持不动（不含任何自有技能名 / 前端澄清标记）
  *   5. cli/install.js 未被本次改动修改（不改安装器约束）
  */
 
@@ -22,13 +22,16 @@ const PKG_ROOT = path.resolve(__dirname, '..');
 // 本包自有技能（由本包维护，非上游快照）。
 // 契约：包自有技能 frontmatter 必须含 name==目录名（上游快照如 br-ship 无此约束）。
 // 新增包自有技能时必须：①加入本数组 ②同步 5 个 config 路由变体 ③更新 install.test.js 技能数。
-const PACKAGE_OWNED_SKILLS = ['subagent-delegation', 'yagni-decision-ladder'];
+const PACKAGE_OWNED_SKILLS = ['subagent-delegation', 'yagni-decision-ladder', 'frontend-requirement-interview'];
 
 // 上游快照技能基线（24 addyosmani + 10 BuildRail + 17 ux-ui），用于总数反向往校验
 const UPSTREAM_SNAPSHOT_COUNT = 51;
 
 // 轻量常驻规则在 config 变体中的稳定标记
 const ALWAYS_ON_MARKER = '最小化决策阶梯';
+
+// 前端需求澄清常驻行在 config 变体中的稳定标记（选词唯一，防与既有文本碰撞）
+const FRONTEND_CLARIFY_MARKER = '改前端/UI 且需求含糊';
 
 // 5 个含路由的 config 变体（opencode.json 无路由内容，保持不动）
 const ROUTING_VARIANTS = [
@@ -119,6 +122,17 @@ test('config-sync: 轻量常驻标记存在于 5 个路由 config 变体', () =>
     const content = fs.readFileSync(file, 'utf8');
     assert.ok(content.includes(ALWAYS_ON_MARKER), `${rel} 应含轻量常驻标记「${ALWAYS_ON_MARKER}」`);
   }
+});
+
+test('config-sync: 前端澄清常驻行存在于 5 个路由 config 变体且 opencode.json 不含', () => {
+  for (const rel of ROUTING_VARIANTS) {
+    const file = path.join(PKG_ROOT, rel);
+    assert.ok(fs.existsSync(file), `缺少 ${rel}`);
+    const content = fs.readFileSync(file, 'utf8');
+    assert.ok(content.includes(FRONTEND_CLARIFY_MARKER), `${rel} 应含前端澄清常驻行「${FRONTEND_CLARIFY_MARKER}」`);
+  }
+  const oc = fs.readFileSync(path.join(PKG_ROOT, OPENCODE_JSON), 'utf8');
+  assert.ok(!oc.includes(FRONTEND_CLARIFY_MARKER), `opencode.json 不应含前端澄清常驻行（无路由内容）`);
 });
 
 test('config-sync: 5 个路由 config 变体均含 ponytail vendor 回退行', () => {

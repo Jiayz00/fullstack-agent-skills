@@ -13,8 +13,8 @@ const path = require('path');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const inst = require(path.join(PKG_ROOT, 'cli', 'install.js'));
 
-// 技能总数 = 上游快照 51 + 包自有 2（subagent-delegation / yagni-decision-ladder）
-const EXPECTED_SKILL_COUNT = 53;
+// 技能总数 = 上游快照 51 + 包自有 3（subagent-delegation / yagni-decision-ladder / frontend-requirement-interview）
+const EXPECTED_SKILL_COUNT = 54;
 
 let tmpRoot;
 let tmpProj;
