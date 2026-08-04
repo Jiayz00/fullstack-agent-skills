@@ -26,11 +26,12 @@ fullstack-agent-skills/
 ├── skills/                    # 53 个技能（SKILL.md 标准格式）
 │   ├── (24 个无前缀)          # addyosmani 六阶段全流程
 │   ├── br-* / idea            # BuildRail 基础技能
-│   ├── design-* 等 17 个      # ux-ui 设计层
+│   ├── design-* 等 16 个      # ux-ui 设计层
 │   ├── subagent-delegation    # 本包自有：子代理自主委派（执行引擎）
-│   └── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
+│   ├── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
+│   └── frontend-requirement-interview # 本包自有：改前端需求含糊时现状盘点+十维澄清
 ├── commands/                  # 13 个 BuildRail 中文命令
-├── references/                # 7 个 addyosmani 检查清单
+├── references/                # 9 个检查清单（7 addyosmani + 2 吸收自 Hallmark/Impeccable）
 ├── config/
 │   ├── agents-rules.md        # 通用路由规则（写入各工具指令文件）
 │   ├── opencode.json          # opencode 配置片段
@@ -54,10 +55,12 @@ fullstack-agent-skills/
 |---|---|---|
 | addyosmani/agent-skills | 24 技能 + 7 检查清单 | 六阶段主流程（自动路由） |
 | iZiTTMarvin/BuildRail | 10 技能 + 13 命令 | 中文显式命令 |
-| plugin87/ux-ui-agent-skills | 17 技能 + 设计 kit | UI 风格/设计系统/无障碍 |
+| plugin87/ux-ui-agent-skills | 16 技能 + 设计 kit | UI 风格/设计系统/无障碍 |
 | obra/superpowers | 方法论文档（vendor） | 方法论已被吸收进 `subagent-delegation`，仅深度参考 |
 | DietrichGebert/ponytail | YAGNI 阶梯规则集（vendor） | 方法论已被吸收进 `yagni-decision-ladder`，仅深度参考 |
-| 本包自有 | `subagent-delegation`、`yagni-decision-ladder` | 子代理委派 + 写前最小化（执行引擎/行为） |
+| Nutlope/hallmark | 反 AI 味方法论（吸收） | slop-test 门禁/宏结构多样性 → `references/anti-slop-checklist.md`、`references/macrostructures.md`；study → `image-to-code` |
+| pbakaus/impeccable | 反 AI 味方法论（吸收，Apache 2.0） | detector 规则/四 register/craft-floor/DESIGN.md 契约 → 本包 references 与设计技能 |
+| 本包自有 | `subagent-delegation`、`yagni-decision-ladder`、`frontend-requirement-interview` | 子代理委派 + 写前最小化 + 前端需求澄清（执行引擎/行为） |
 
 ---
 
@@ -104,7 +107,7 @@ node cli/install.js --no-vendor
 | `--scope <范围>` | global | global=用户级（所有项目生效）；project=当前项目 |
 | `--prefix <目录>` | 用户主目录 | 自定义安装根目录（测试用） |
 | `--dry-run` | 关 | 只预览写入位置，不落盘 |
-| `--no-vendor` | 关 | 跳过 vendor（ux-ui kit / superpowers）git 拉取 |
+| `--no-vendor` | 关 | 跳过 vendor（ux-ui kit / superpowers / ponytail）git 拉取 |
 | `--help` | — | 显示帮助 |
 
 ### 2.4 Codex CLI 专用安装（plugin 机制）
@@ -126,10 +129,10 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 - **skills**：53 个技能 → 工具的全局技能目录
 - **commands**：13 个命令 → 工具的命令目录（Cursor 无命令机制，改为生成路由规则）
-- **references**：7 个检查清单 → 配置根目录 `references/`
+- **references**：9 个检查清单 → 配置根目录 `references/`
 - **路由规则**：追加到 AGENTS.md / CLAUDE.md / GEMINI.md 等（带标记块，幂等）
 - **配置**（仅 opencode）：合并 `instructions` + `permission` 到 opencode.json
-- **vendor**（仅 global）：git 拉取 ux-ui kit + superpowers 到 `vendor/`
+- **vendor**（仅 global）：git 拉取 ux-ui kit + superpowers + ponytail 到 `vendor/`
 
 ---
 
@@ -152,11 +155,11 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 | 阶段 | 触发条件 | 技能 |
 |---|---|---|
-| DEFINE | 新项目/功能/模糊需求 | `spec-driven-development`；需求含糊先 `interview-me` / `idea-refine` |
-| PLAN | 有 spec 需拆任务 | `planning-and-task-breakdown` |
+| DEFINE | 新项目/功能/模糊需求 | `spec-driven-development`；需求含糊先 `interview-me` / `idea-refine`；**改前端/UI 且需求含糊先 `frontend-requirement-interview`**（现状盘点+十维澄清）；方案文档编写用**增强模板**（现状盘点/技术栈/数据接口边界/影响范围逐文件/冲突风险预分析，见 3.7） |
+| PLAN | 有 spec 需拆任务 | `planning-and-task-breakdown`（增强任务模板：前置条件/验证命令/影响冲突/风险回滚）；**方案/计划产出后、动手实现前先过冲突审查**（多轮多角色多角度 ≤5 轮，见 3.7） |
 | BUILD | 实现 | `incremental-implementation` + `test-driven-development`；UI 用 `frontend-ui-engineering`；API 用 `api-and-interface-design`；框架决策用 `source-driven-development` |
 | VERIFY | 测试/调试 | `browser-testing-with-devtools`、`debugging-and-error-recovery` |
-| REVIEW | 合并前 | `code-review-and-quality`、`security-and-hardening`、`performance-optimization` |
+| REVIEW | 合并前 | `code-review-and-quality`、`security-and-hardening`、`performance-optimization`；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单） |
 | SHIP | 交付 | `shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`documentation-and-adrs` |
 
 ### 3.2 显式命令：BuildRail
@@ -204,6 +207,70 @@ superpowers 完整技能仍以参考形式存在（不作为独立活跃技能�
 **轻量常驻规则**：config 路由片段内置一行常驻阶梯（YAGNI→复用→标准库→原生平台→已装依赖→一行→最小可工作），**只约束代码实现，不影响需求/计划/文档产出**；深度方法论见 `yagni-decision-ladder` 技能（安全护栏、`debt:` 记账注释、one-check 底线、审查镜片附录）。
 
 ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能），需要深度细节时参考 `<配置根>/vendor/ponytail/`（`AGENTS.md`、`skills/`）。
+
+### 3.6 前端需求澄清（改前端但说不清）
+
+**轻量常驻规则**：改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须先澄清再动手，不得跳过（`/br-*` 显式命令除外）——①读现有代码确认现状；②按十维（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+数据/交互/文案澄清；③产出需求清单逐项确认；④明确后进入 `spec-driven-development` 或 `frontend-ui-engineering`。深度流程见 `frontend-requirement-interview` 技能（现状盘点+模糊词翻译+《UI 修改需求清单》模板）。
+
+**边界分工**（防技能冲突）：
+
+| 场景 | 路由 |
+|---|---|
+| 改前端/UI 且需求含糊 | `frontend-requirement-interview`（先澄清） |
+| 全栈/新项目需求含糊 | interview-me → spec-driven-development（其中前端部分再走本技能） |
+| 修改已明确具体 | frontend-ui-engineering 直接实现 |
+| 系统性升级现有 UI | redesign |
+| 明确风格诉求（像 stripe） | apply-aesthetic |
+| 通用（非前端）需求含糊 | interview-me |
+| 显式 `/br-*` 命令 | BuildRail |
+
+### 3.7 方案/计划细节与冲突审查
+
+**更细致的方案文档模板**（`br-office-hours` / `br-brainstorming` / `spec-driven-development` 已增强）：
+- **现状盘点**：动手写方案前先读现有代码/架构/依赖，产出清单（技术栈、目录、关键模块、依赖、数据模型、样式体系）
+- **技术栈与架构约束**：不能动的模块、既有模式、性能/安全/合规要求
+- **数据模型与接口边界**：数据来源/API 契约/类型定义，与现有契约的兼容方式
+- **影响范围（逐现有文件）**：每个现有文件/模块 + 影响方式（新增/修改/删除/替换）+ 是否影响现有行为
+- **冲突风险预分析**：初步列出与现有架构/命名/契约/依赖的潜在冲突，待审查验证
+- **验收标准写法指导**：具体可验证（含命令/可观察行为），内嵌好/坏例子
+
+**更细致的执行计划模板**（`br-task-breakdown` / `planning-and-task-breakdown` 已增强）：每任务含 前置条件/现状、验证命令（写死具体命令）、影响与冲突说明（break 谁）、风险/回滚；计划头部含「冲突审查结果」回填区。
+
+**冲突审查（多轮多角色多角度，≤5 轮）**：`br-scope-check` 已增强为 18 维检查——
+- 基础质量 6 项（复用/最小变更集/复杂度/技术选型/完整性/Not Doing 一致性）
+- 代码级冲突 6 维（架构模式/现有功能破坏/命名符号/数据模型与API契约/依赖配置/重复造轮子）
+- 包级一致性 4 维（技能名唯一/config 多变体同步/测试断言与技能数/文档-CHANGELOG-licenses 同步）
+- 合理性 2 维（范围复杂度时序/方案自洽）
+
+审查按**多轮多角色多角度**执行：第 1 轮工程实现（第二步全量 18 维）→ 第 2-4 轮架构/设计系统/包维护者 → 第 5 轮对抗全组复查（默认必须执行）；有子代理能力时每轮角色视角**派独立 read-only 子代理**（不传主代理结论），无子代理则降级顺序执行并标注。**提前通过**仅当第 4 轮包维护者视角 HIGH=0 时允许（标注"对抗复查未执行"）；第 5 轮未决记 tradeoff 不阻塞。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。`/br-plan` 已把"审方案文档 + 审执行计划"编为标准步骤。
+
+### 3.8 代码审查多轮循环（复检轮，≤5 轮）
+
+合并前的代码审查按**复检轮**循环，不再单轮一次放行：
+
+- **任务级 review（`/run` 内）**：每个任务验收通过后做一次代码质量 review（子代理优先/降级自查标注）；**Critical/High 当场修**（修后重验 + 重派 reviewer 复检，返工 ≤2 轮独立预算）；Medium/Low 记入 `review.issues[]` 账本；豁免门控（`<100 行且 ≤1 文件且非核心业务且非配置`，实现后按实际 diff 判定）。
+- **大审查复检轮（`/br-review`）**：第 1 轮五轴全量 + 合并任务级问题 → 问题汇总表 + 根因分析 → 修 Critical/High → fresh-context 复检；第 2-5 轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）。
+- **verdict 四态**：`pass`（干净）/ `conditional`（有记账 Medium/Low）/ `conditional_with_debt`（路径 A 第 5 轮非安全类 High 转 debt，需用户显式豁免）/ `block`（**任何 Critical（含功能损坏）** 或路径 A 第 5 轮安全类 High 或路径 B 第 5 轮仍有 C/H）。
+- **问题账本**：`review.issues[]` 单一权威（稳定 id、去重键去 line、fixed 由下一轮独立复检翻转、修复必须带 fix_evidence）；debt 独立数组，下次运行复查旧 debt。
+
+> **三个"≤5 轮"的区分**：本节的**复检轮**（代码审查，第 5 轮按严重度 block/conditional_with_debt（任何 Critical 即时 block））≠ 3.7 的**视角轮**（计划冲突审查，第 5 轮记 tradeoff 不阻塞）≠ 4.5 的**修复轮**（子代理单任务修复，第 5 轮停止派发）。
+
+### 3.9 反 AI 味设计审查（吸收 Hallmark + Impeccable）
+
+**交稿/验收前**对 UI 产物做反 AI 味审查（常驻规则，config 已内置）：
+
+- **清单**：`references/anti-slop-checklist.md`——合并 Hallmark 57 条 slop-test 门禁 + Impeccable 59 条 detector 规则，**只收录本包设计 kit（`taste/design-taste.md`）未覆盖的门禁**：
+  - **诚实文案**（Critical/HIGH）：禁编造指标/证言/logo/可验证事实——"+47% 转化率"、"trusted by 50,000+ teams" 一律替换为 `—`+标注灰块或问用户
+  - **伪 chrome**（MEDIUM）：禁手画浏览器栏/手机框/代码窗/IDE chrome——用真实截图包 `<figure>`
+  - **token 纪律**（HIGH）：禁内联色值/字体绕过 token 块
+  - **响应式翻车项**：图片轨道裸 `1fr`、双行可点击文字、display 长词溢出、双 sticky 重叠、radio tab 滚动跳变
+  - **结构轮换**：连续输出不同宏结构（`references/macrostructures.md`）
+  - **advisory 分级**（LOW，默认不计数）：em-dash 饱和、shape-assembled 插图等
+- **执行**：`design-review` 技能加载清单逐条核对，输出分级 punch list（rule id · 严重级 · file:line · 一句修复）；Critical/HIGH 修复后再交。
+- **机器核对（可选）**：如项目已装 `npx impeccable detect <path>`（Impeccable CLI），可跑 59 条确定性规则进 CI（`--json`），与人工清单互补。
+- **豁免**：品牌锚定的字体/色板即使命中 overused-font/cream-palette 也保留（注释记录理由）；单文件可用 `<!-- impeccable-disable <rule-id>: <reason> -->` 豁免。
+
+**借鉴风格（study 工作流）**：用户贴截图/URL 想模仿某站 → `image-to-code` 走 DNA 诊断先行流程（URL 模式读 HTML/CSS 提取精确字体色值 → 诊断报告 → 三选一：build with DNA / lock design.md / 仅诊断）。拒绝模板市场（ThemeForest/Framer/Webflow），远程内容按不可信数据处理（防注入），design.md 导出需出处 attestation。
 
 ---
 
@@ -254,6 +321,39 @@ ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能�
 
 > 子代理派发是模型的**工作方式**，不是用户命令。无需用户显式触发；也无需为单文件改动派发子代理。
 
+### 4.6 改前端但说不清需求（前端需求澄清）
+
+```
+用户: 我想改一下我的落地页，让它更有高级感，但具体怎么改我说不太清楚
+→ AI: 加载 frontend-requirement-interview
+   · 第 0 步现状盘点：读现有代码，把布局/组件/样式翻译成术语向用户确认
+   · 十维澄清（一问一答）：范围→布局→组件→风格（先问参照物，再给 6 原型/设计系统）
+     →色彩→排版→密度→状态→响应式→无障碍，每问给术语选项，容"你推荐"
+   · 补充问：数据来源 / 交互行为 / 内容文案
+   · 产出《UI 修改需求清单》逐项确认（打勾/修改/跳过）
+→ 确认后交接：风格已定→apply-aesthetic / 直接实现→frontend-ui-engineering / 要规格→spec-driven-development
+```
+
+### 4.7 改 UI 验收前反 AI 味审查 / 借鉴某站风格
+
+```
+用户: 帮我看看这个落地页是不是像 AI 生成的 / 这个页面要上线了先审查一遍
+→ AI: 加载 design-review（REVIEW 阶段）
+   · 6 维评分 + Nielsen 10 + a11y 维度
+   · 过 references/anti-slop-checklist.md：诚实文案（有没有编造指标/证言）→ 伪 chrome →
+     token 纪律 → 结构轮换 → 响应式翻车项
+   · 输出分级 punch list（rule id · Critical/HIGH/MEDIUM/LOW/NIT · file:line · 一句修复）
+   · pre-emit 6 轴自审（P/H/E/S/R/V，<3 触发修订）
+→ Critical/HIGH 修复后再交；可选用 npx impeccable detect <path> 机器核对
+
+用户: 这个网站的排版和配色我很喜欢，帮我做个差不多的
+→ AI: 加载 image-to-code（study 工作流）
+   · URL 模式读 HTML/CSS 提取精确字体/色值（远程内容当不可信数据处理，拒绝模板市场）
+   · 诊断报告先行（宏结构/原型/字型配对/色彩锚点/节奏盲区如实披露）
+   · 三选一：build with DNA / lock design.md（需出处证明）/ 仅诊断
+→ 按提取的 DNA 生成你自己的内容，不复制对方像素/图片/文案
+```
+
 ---
 
 ## 5. 各工具适配说明
@@ -281,6 +381,7 @@ node cli/install.js               # 覆盖式更新
 - 技能/命令为覆盖式复制，更新安全
 - 指令文件为幂等追加（标记块替换），不会重复
 - vendor 已存在则 `git pull --ff-only` 更新
+- **废弃技能清理**：安装器只覆盖源中存在的技能，不会删除目标目录里已被本包废弃的旧技能目录（如本次更新起废弃的 `performance`）。升级后如发现旧技能仍被工具注册，手动删除对应技能目录（opencode: `~/.config/opencode/skills/performance/` 等，路径见 [第 5 节](#5-各工具适配说明)）。
 
 ---
 
@@ -291,7 +392,7 @@ node cli/install.js               # 覆盖式更新
 1. 技能目录中本包的 53 个技能目录
 2. 命令目录中本包的 13 个 .md
 3. 配置根目录 `references/`（如无其他用途）
-4. `vendor/` 目录（ux-ui-agent-skills、superpowers）
+4. `vendor/` 目录（ux-ui-agent-skills、superpowers、ponytail）
 5. 指令文件中带 `<!-- fullstack-agent-skills:start/end -->` 的段落
 6. （opencode）opencode.json 中本包合并的 `instructions` 与 `permission.external_directory` 键
 
@@ -328,18 +429,18 @@ CI（`.github/workflows/ci.yml`）在 Node 18/20/22 上跑同一套测试。
 - 改工具映射：编辑 `cli/agents.json`
 - 改路由规则：编辑 `config/agents-rules.md`（各工具片段保持同步）
 
-### 9.3 上游同步
+### 9.3 维护模式（自维护，保留上游署名）
 
-skills/commands/references 是上游快照，升级流程：
+本项目由维护者**单独维护**，skills/commands/references 不再是不可改的上游快照——**可以直接修改、增强任何技能与命令**（如 3.7 的模板与冲突审查增强、3.9 的反 AI 味清单与宏结构目录，均是直接增强/吸收）。
 
-```bash
-# 以 addyosmani 为例
-git clone --depth 1 https://github.com/addyosmani/agent-skills.git /tmp/as
-robocopy /tmp/as/skills D:\fullstack-agent-skills\skills /E   # 或 rsync -a
-# 重新跑 npm test + 检查 CHANGELOG 补记
-```
-
-> 注意：不打包 cangjie-skill、backend/frontend/integration 等用户私有技能（版权归属不明）。
+- **保留上游署名**：修改内容仍遵守 MIT/Apache 2.0 许可的版权声明要求，见 [licenses/THIRD_PARTY_NOTICES.md](../licenses/THIRD_PARTY_NOTICES.md)；从上游吸收了方法论的技能须在正文保留来源署名（如 `subagent-delegation`、`yagni-decision-ladder`；`references/anti-slop-checklist.md` 与 `references/macrostructures.md` 吸收自 Hallmark/Impeccable，正文已注明）。
+- **新增参考文件**：`references/` 下的检查清单（`anti-slop-checklist.md` 等）会随安装器复制到各工具配置的 references 目录，技能内以 `references/<name>.md` 引用。
+- **上游仅作参考**：如需对比上游最新内容，可选择性拉取（不强制同步）：
+  ```bash
+  # 以 addyosmani 为例，仅作参考对比
+  git clone --depth 1 https://github.com/addyosmani/agent-skills.git /tmp/as
+  ```
+- 注意：不打包 cangjie-skill、backend/frontend/integration 等用户私有技能（版权归属不明）。
 
 ### 9.4 版本与发布（双轨制）
 
@@ -347,7 +448,7 @@ robocopy /tmp/as/skills D:\fullstack-agent-skills\skills /E   # 或 rsync -a
 
 #### 流程 A：日常变更（PR 流程，默认）
 
-适用于：bug 修复、功能增强、文档更新、上游快照同步等所有非版本发布的变更。
+适用于：bug 修复、功能增强、文档更新、技能增强（自维护直接改）等所有非版本发布的变更。
 
 1. 本地 `npm test` 全绿
 2. 建分支（`fix/`、`feat/`、`docs/`、`chore/` 前缀）→ commit → push

@@ -207,6 +207,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 - [ ] Linting passes (the repository's lint command)
 - [ ] The new functionality works as expected
 - [ ] The change is committed with a descriptive message
+- [ ] **Sidebar todo synced in real-time (opencode)**: if this increment maps to a plan task / slice, call `todowrite` to mark it and advance the next one **before starting the next slice** — never batch the update to the end (todo-first hard gate, see AGENTS.md todo mapping)
 
 **Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
 

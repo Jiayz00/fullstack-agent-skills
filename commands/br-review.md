@@ -21,13 +21,15 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 
 ## 执行
 
-读取 `skills/br-review/SKILL.md`，按其五轴审查流程执行：
+读取 `skills/br-review/SKILL.md`，按其五轴审查 + 多轮复检流程执行：
 1. 理解上下文（这个变更要做什么）
 2. 先看测试
 3. 带着五个轴逐文件走一遍（正确性、可读性、架构、安全、性能）
-4. 分类发现（标严重度：Critical / HIGH / Nit / Optional / FYI）
+4. 分类发现（标 5 级严重度：Critical/HIGH/MEDIUM/LOW/NIT）
 5. 验证"验证"（测试、构建、手动验证是否充分）
 6. 死代码卫生检查
+7. **多轮复检循环**（≤5 轮，见 skill「多轮大审查循环」）：第 1 轮五轴 + 合并任务级 `review.issues[]` → 汇总表 + 根因分析 → 修复 Critical/High → fresh-context 复检；第 2-5 轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）
+8. 终止 → `verdict` 四态（pass / conditional / conditional_with_debt / block）
 
 **安全/性能维度**按需展开对应参考文件：
 - 安全：`references/security-checklist.md`
@@ -37,9 +39,9 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 
 ## 初始化运行状态
 
-按 `shared/state-schema.md` 覆盖式写入 `.buildrail/state.json`：
-- `run`：{id: 当前时间 YYYY-MM-DD-HHMM, command: "br-review", path: "step", started_at, status: "running"}
-- `phase`：{current: "review", label: "代码审查"}
+按 `shared/state-schema.md` 写入 `.buildrail/state.json`：
+- **被 `/br-full-dev` 级联（`run.path === "full-auto"`）或承接 `/run` 执行态** → 不覆盖 run，只写 `review` 字段
+- **独立入口** → 覆盖式写入：`run`：{command: "br-review", path: "step", ...}、`phase`：{current: "review", label: "代码审查"}，并确保 `base = git rev-parse HEAD` 已记录（独立审查用）
 
 ---
 
@@ -55,7 +57,7 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 > "✅ 代码审查完成。
 > 审查通过可运行 `/br-ship` 发布；发现问题用 `/run` 修复后重跑，或手动改后用 `/br-verify` 验收。"
 
-更新 state.json：`run.status: completed`、`run.updated_at`。
+更新 state.json：`run.status: completed`、`run.updated_at`、`review` 字段（含 `verdict`/`rounds`/`aggregated_issues`/`unresolved`/`debt`）。
 
 ---
 
@@ -66,6 +68,8 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 | 没有任何 Diff（工作区干净） | 提示"没有可审查的变更。请先运行 `/run` 实现任务。" |
 | Diff 太大（>1000 行） | 建议拆分变更后再审查 |
 | 测试未通过就请求审查 | 标记为 Critical："测试未通过，审查无意义。请先让测试通过。" |
+| 成功任务 diff 为空（全任务跳过） | 短路跳过审查，把 skipped 任务升级给用户 |
+| `verdict=block` | 输出未决 Critical/High 列表，升级用户决定（不进入发布） |
 
 ## 语气风格
 

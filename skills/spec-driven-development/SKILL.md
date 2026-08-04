@@ -35,6 +35,8 @@ SPECIFY ──→ PLAN ──→ TASKS ──→ IMPLEMENT
 
 Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
 
+**Read the existing codebase before writing the spec** — source tree, package manifests, existing modules/components, existing data model/interfaces, existing style system — to ground the **Current State Inventory**, **Impact Scope**, and **Conflict Risk Pre-Analysis** sections. Do not fill these from memory.
+
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
 ```
@@ -90,6 +92,25 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 ## Tech Stack
 [Framework, language, key dependencies with versions]
 
+## Current State Inventory (existing code/architecture/dependencies)
+[Read the existing codebase before writing the plan; enumerate what already exists]
+- Stack: [framework/language/versions]
+- Structure: [src/lib/app, tests, etc.]
+- Existing modules/components: [list + one-line responsibility]
+- Existing dependencies: [key deps]
+- Existing data model/interfaces: [DB/API/type contracts, if any]
+- Existing style/design system: [CSS variables/tokens/component lib/dark mode/breakpoints, if any]
+
+## Impact Scope (per existing file/module)
+[Enumerate affected existing files with impact type: new / modify / delete / replace]
+| Existing file/module | Impact | Notes |
+|--------------------|--------|-------|
+| src/... | modify | [how, does it break existing behavior] |
+
+## Conflict Risk Pre-Analysis
+[Preliminary conflicts with existing architecture/naming/contracts/dependencies; flag for conflict review]
+- [ ] [potential conflict 1: ...]
+
 ## Commands
 [Build, test, lint, dev — full commands]
 
@@ -137,6 +158,7 @@ With the validated spec, generate a technical implementation plan:
 3. Note risks and mitigation strategies
 4. Identify what can be built in parallel vs. what must be sequential
 5. Define verification checkpoints between phases
+6. **Run conflict review before implementation** — check the plan against the existing project (architecture conflicts, breaking existing functionality, naming/symbol clashes, data model/API contract mismatches, dependency/config conflicts, reinventing existing wheels; plus package-level consistency: unique skill names, config-variant sync, test assertions, CHANGELOG/docs/license sync). **Single gate:** perform this via the conflict self-check built into `planning-and-task-breakdown` (Step 6); do not run a separate review here. Note the built-in self-check is a **degraded form** (same-agent self-review); for complex changes, escalate to real multi-role review with subagents (the `br-scope-check` methodology) rather than relying on self-review alone. Fix Critical/High before implementation; record the rest as tradeoffs.
 
 > Follow `planning-and-task-breakdown` for the dependency-graph mapping and vertical-slicing mechanics behind these steps; it is the canonical source. The bullets above are a lightweight summary; if they ever diverge, `planning-and-task-breakdown` takes precedence.
 >
@@ -152,7 +174,7 @@ Break the plan into discrete, implementable tasks:
 - Each task has explicit acceptance criteria
 - Each task includes a verification step (test, build, manual check)
 - Tasks are ordered by dependency, not by perceived importance
-- No task should require changing more than ~5 files
+- No task should require changing more than ~5 files (L: 5-8 files kept only with an explicit reason; 8+ must be broken)
 
 > Follow `planning-and-task-breakdown` for the full task-sizing and dependency-ordering mechanics; it is the canonical source. The template below is a lightweight inline form; if they ever diverge, `planning-and-task-breakdown` takes precedence.
 

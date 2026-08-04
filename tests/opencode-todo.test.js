@@ -39,3 +39,15 @@ test('映射规则应覆盖"创建/更新/标记完成"三类操作', () => {
   assert.ok(/创建/.test(content) && /完成/.test(content),
     '必须覆盖创建与标记完成语义');
 });
+
+test('映射规则应包含压缩恢复语义（防上下文丢失后侧边栏失联）', () => {
+  const content = fs.readFileSync(RULES, 'utf8');
+  assert.ok(/压缩/.test(content) && /重建/.test(content),
+    '必须包含压缩后重建 todo 列表的语义');
+});
+
+test('映射规则应包含 todo-first 硬门禁语义（每可独立验证单元结束即更新，禁止攒批）', () => {
+  const content = fs.readFileSync(RULES, 'utf8');
+  assert.ok(/todo-first/.test(content) && /未更新侧边栏，不得开始下一步/.test(content),
+    '必须包含 todo-first 硬门禁与禁止攒批语义');
+});

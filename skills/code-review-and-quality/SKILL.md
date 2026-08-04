@@ -180,11 +180,13 @@ Label every comment with its severity so the author knows what's required vs opt
 
 | Prefix | Meaning | Author Action |
 |--------|---------|---------------|
-| *(no prefix)* | Required change | Must address before merge |
-| **Critical:** | Blocks merge | Security vulnerability, data loss, broken functionality |
-| **Nit:** | Minor, optional | Author may ignore — formatting, style preferences |
-| **Optional:** / **Consider:** | Suggestion | Worth considering but not required |
-| **FYI** | Informational only | No action needed — context for future reference |
+| **Critical** | Blocks merge | Security vulnerability, data loss, broken functionality |
+| **HIGH** | Must fix | Clear defect, contract violation, breaks existing functionality |
+| **MEDIUM** | Should fix | Unhandled edge case, perf concern, poor readability |
+| **LOW** | Nice-to-have / cosmetic | Style preference, small improvement |
+| **NIT** | Informational | Formatting detail; not counted in verdict |
+
+> **Unified 5-level severity** across the package (yaml enum uses lowercase: `critical/high/medium/low/nit`). Legacy mapping: `(no prefix) required → HIGH`, `Optional/Consider → MEDIUM`, `FYI → LOW`, `Nit → NIT`.
 
 This prevents authors from treating all feedback as mandatory and wasting time on optional suggestions.
 
@@ -225,8 +227,20 @@ This catches issues that a single model might miss — different models have dif
 ```
 Review this code change for correctness, security, and adherence to
 our project conventions. The spec says [X]. The change should [Y].
-Flag any issues as Critical, Required, Optional, or Nit.
+Flag any issues as Critical, HIGH, MEDIUM, LOW, or NIT.
 ```
+
+## Multi-Round Review Loop（复检轮，上限 5 轮）
+
+This is the canonical review loop for the whole-branch / final review, aligned with `br-review` (BuildRail). Use it when a change is non-trivial and correctness matters:
+
+- **Round 1 (initial)**: five-axis review of the base-after diff that is **not yet covered by a clean task review** + merge the task-level `review.issues[]` ledger (including `subagent-delegation`'s deferred/parked list — adjudicate: fix / record / allow, **do not re-review already-clean tasks**) → issue summary table (`id | source | severity | file | summary | root_cause | status`) + root-cause analysis → fix Critical/High → re-review with a fresh-context reviewer.
+- **Rounds 2-5 (re-review)**: scope = prior-round findings + the fix's diff (independent five-axis scan, not confirm-only) + callers/dependents regression + full test re-run. **Never pass the orchestrator's conclusions (CLAIM) to the re-reviewer.**
+- **Re-reviewer**: prefer an independent read-only subagent per round; without subagents, degrade to role-switch self-review and label it "degraded review (no isolated context)".
+- **Verdict**: clean → `pass`; only MEDIUM/LOW ledgered (not debt) → `conditional`; path-A round-5 High (non-security) → `conditional_with_debt` (must be disclosed + user waived); **any Critical, or path-A round-5 security-class High, or path-B round-5 Critical/High → `block`**.
+- **Ledger**: one authoritative issue array (`review.issues[]`) with stable `id`; status `open/fix_pending/fixed/parked/deferred/unresolved`; `fixed` is flipped only by the next independent re-review; fixes must carry `fix_evidence` (re-verification command + output).
+
+> **Boundary with `subagent-delegation`**: that skill owns the per-task implementation fix loop (≤5 rounds, its own ledger). This loop is the whole-branch final review — it consumes `subagent-delegation`'s deferred/parked list as round-1 input (adjudicate: fix / record / allow) rather than re-reviewing already-clean tasks. Terminology: subagent-delegation = **修复轮**; this loop = **复检轮**; `br-scope-check` = **视角轮** (plan conflict review).
 
 ## Dead Code Hygiene
 
@@ -387,10 +401,10 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 After review is complete:
 
 - [ ] All Critical issues are resolved
-- [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
+- [ ] All HIGH changes are resolved or explicitly deferred with justification
 - [ ] Tests pass
 - [ ] Build succeeds
 - [ ] The verification story is documented (what changed, how it was verified)
 - [ ] Dependency upgrades were reviewed against their changelog, isolated per package, and verified by a green suite with the lockfile diff reviewed
 
-**Presumptive blockers:** surface and propose the simpler design for each of these; escalate to Required only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.
+**Presumptive blockers:** surface and propose the simpler design for each of these; escalate to HIGH only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.

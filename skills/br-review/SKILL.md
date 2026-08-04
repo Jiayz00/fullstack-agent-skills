@@ -13,9 +13,9 @@ description: |
 ## 运行状态约定
 
 本 skill 启动时按 `shared/state-schema.md` 的写入契约初始化/更新 `.buildrail/state.json`：
-- 若无活跃 run（state.json 不存在或 `run.status !== "running"`）→ 视为入口（用户单独 `/br-review`），覆盖式初始化：`run.command: "br-review"`、`run.path: "step"`、`phase.current: "review"`、`phase.label: "代码审查"`
-- 若已有活跃 run（被 `/br-full-dev` 阶段 4 或 `/br-bugfix` S3 编排调用）→ 不覆盖 run，只写 `review` 字段
-- 审查完成写入：`review.verdict`、`review.critical_count`、`review.high_count`、`review.issues[]`（见本 skill 末尾的 `review_result` 返回契约）
+- **编排判定**：若 state 存在且（`run.status === "running"` ∨ `run.path === "full-auto"` ∨ `run.phase.current ∈ {execute, bugfix, iterate}`）→ **不覆盖 run**，只写 `review` 字段，保持 `run.path`/`run.command` 不丢失（`run.status === "running"` 覆盖被 `/br-bugfix`/`/br-iterate` 级联的场景；`phase` 分支覆盖被 `/br-full-dev`/`/run` 级联的场景）
+- 否则（无活跃 run，或用户单独 `/br-review`）→ 视为独立入口，覆盖式初始化：`run.command: "br-review"`、`run.path: "step"`、`phase.current: "review"`、`phase.label: "代码审查"`；并确保 `base` 已记录（无则 `base = git rev-parse HEAD`）
+- 审查完成写入：`review.verdict`、`review.critical_count`、`review.high_count`、`review.rounds`、`review.aggregated_issues`、`review.unresolved`、`review.debt`、`review.issues[]`（见本 skill 末尾的 `review_result` 返回契约）
 
 ## 审查标准
 
@@ -148,15 +148,17 @@ description: |
 
 ### 第四步：分类发现
 
-每条意见标上严重度，让作者知道哪些必须改、哪些可以忽略：
+每条意见标上严重度，让作者知道哪些必须改、哪些可以忽略。**全包统一 5 级严重度**（返回契约 yaml 枚举用小写）：
 
-| 前缀 | 含义 | 作者操作 |
+| 档位 | 含义 | 作者操作 |
 |------|------|----------|
-| *(无前缀)* | 必须修改 | 合并前必须处理 |
-| **Critical:** | 阻塞合并 | 安全漏洞、数据丢失、功能损坏 |
-| **Nit:** | 小问题，可选 | 作者可以忽略 — 格式、风格偏好 |
-| **Optional:** / **Consider:** | 建议 | 值得考虑但不强制 |
-| **FYI** | 仅作参考 | 不需要操作 — 留个上下文给以后 |
+| **Critical** | 阻塞合并 | 安全漏洞、数据丢失、功能损坏 |
+| **HIGH** | 必须修复 | 明确缺陷、契约违背、破坏现有功能 |
+| **MEDIUM** | 应修复 | 边界未处理、性能隐患、可读性差 |
+| **LOW** | 可选 | 风格偏好、小改进 |
+| **NIT** | 仅供参考 | 格式细节，不参与 verdict 判定 |
+
+**旧词映射**（兼容既有写法）：`(无前缀)必须修改 → HIGH`、`Critical → Critical`、`Optional/Consider → MEDIUM`、`FYI → LOW`、`Nit → NIT`。分类与汇总一律用 5 级。
 
 ### 第五步：验证"验证"
 
@@ -268,7 +270,7 @@ description: |
 |----------|----------|
 | "能跑就行" | 能跑但不可读、不安全、架构有问题的代码，技术债会越滚越大。 |
 | "我自己写的我知道没问题" | 作者对自己的假设是盲目的。每个变更都值得另一双眼睛看。 |
-| "以后再清理" | 以后永远不会来。审查就是质量关卡，在合并前清理，不是合并后。 |
+| "以后再清理" | 以后永远不会来。审查就是质量关卡，在合并前清理，不是合并后。**唯一的例外**：路径 A 第 5 轮的非安全类 High 可转 debt，但必须逐条披露并在用户显式豁免后才放行，且下次运行会复查旧 debt 是否偿还。 |
 | "AI 生成的代码应该没问题" | AI 代码需要更多审查，不是更少。它看起来很自信、很合理，但可能是错的。 |
 | "测试通过了就够了" | 测试是必要条件不是充分条件。测不出架构问题、安全漏洞和可读性。 |
 
@@ -297,9 +299,47 @@ description: |
 
 **按调用方式分流**（见 `shared/two-paths.md`）：
 
-- **被 br-full-dev 级联调用**（路径 A）：输出审查报告后，**直接将控制权交还给父工作流**，进入发布阶段。
+- **被 br-full-dev 级联调用**（路径 A）：按最终 `verdict` 分流——`pass`/`conditional` → 输出审查报告后交还父工作流；`conditional_with_debt` → 输出报告 + debt 列表，交还父工作流并在阶段 5 汇报披露；`block` → 输出报告 + 未决 **Critical/High** 列表，交还父工作流升级用户。
 - **被用户直接调用**（路径 B，`/br-review`）：审查报告末尾追加提示：
   > "**下一步**：审查通过可运行 `/br-ship` 发布；发现问题用 `/run` 修复或手动改后重跑 `/br-verify`。"
+
+---
+
+## 多轮大审查循环（复检轮，上限 5 轮）
+
+大审查按**复检轮**循环，不是单轮一次放行：
+
+| 轮次 | 动作 |
+|------|------|
+| 第 1 轮（初检） | 五轴审查 BASE 之后 diff（**排除任务级 review 已清洁的 hunk，避免同一 diff 双审**；跳过 `tasks[].failure.residue` 文件） + **合并 `review.issues[]`（run 任务级遗留）** + **复查旧 `review.debt[]`**（未豁免的按原严重度重新纳入） → 输出**问题汇总表** + **根因分析** → 修复 Critical/High → 重派 fresh-context reviewer 复检 |
+| 第 2-5 轮（复检） | 复检范围 = 上轮问题点 + 本轮修复的 diff（**独立五轴扫描**，防复检沦为只验修复）+ 修复的调用方/依赖方回归 + **全量测试重跑（按实测刷新 `global_check`）**；**不传主代理结论（CLAIM）** → 修复 → 复检 |
+
+**短路（前置守卫）**：成功任务的 diff 为空（全任务跳过/纯文档无代码）→ **跳过复检循环**，显式写 `verdict: pass`（无代码可审）并记录原因，直接把 skipped/遗留问题升级给用户；Diff >1000 行 → 提示拆分后再审。
+
+**单轮模式（被 bugfix/iterate 调用时）**：`br-bugfix` S3 与 `br-iterate` 阶段 3 调用本技能时，**降级为单轮审查**——聚焦本次修复/改动 diff，不进入复检轮循环；剩余任何 Critical/High → `block`（不产生 debt，单轮无"第 5 轮"语义）。判定入口：调用方在指令中注明"**单轮模式 / 单轮审查**"（br-bugfix/br-iterate 已按此措辞）。
+
+**复检执行者（fresh-context）**：每轮复检**必须派独立 read-only reviewer 子代理**（标准模型档，末轮可升档；对抗 prompt + 审查对象 + 审查契约，不传 CLAIM）；无子代理能力 → 降级为换角色视角自查（工程→架构→设计系统→包维护者→对抗），输出标注"降级复检（无子代理隔离上下文）"，**且降级复检发现的 Critical 升级用户确认，不自我确认放行**。
+
+**问题汇总表**（第 1 轮输出）：
+```
+| id | 来源(task/big-review) | severity | 位置 | 描述 | 根因分类 | 状态 |
+|----|----------------------|----------|------|------|----------|------|
+```
+
+**任务状态同步（state.json + opencode 侧边栏）**：
+- 复检轮若把某 `done` 任务重开为 `needs_fix` → **同时更新 `state.json` 的 `tasks[i].status = "needs_fix"`**（`stats.done -= 1, stats.needs_fix += 1`）并调用 `todowrite` 把该任务从 `completed` 改回 `in_progress`（附"待修复"）。
+- **承接 run 遗留的 `needs_fix` 任务**：其 unresolved 问题全部复检通过后，`tasks[i].status` 由 `needs_fix` 翻回 `done`（`stats.done += 1, stats.needs_fix -= 1`），并 `todowrite` 标回 `completed`。
+- 不调用 `todowrite` 侧边栏就不同步；不更新 state，`/br-status` 渲染就滞后。
+**根因分类受控词表**（reviewer 只标分类，不追根因）：`正确性 / 可读性 / 架构 / 安全 / 性能 / 外部依赖 / 规范设计`。
+
+**终止（verdict 四态）**：
+- 某轮无 Critical/High 且无记账问题 → `pass`
+- 无 Critical/High 但有记账 Medium/Low → `conditional`（附**记账**列表；记账不转 debt，走 `review.issues[]` 即可）
+- **路径 A** 第 5 轮仍有 High（**非安全类**）→ 转 debt → `conditional_with_debt`（阶段 5 逐条披露 + 用户显式豁免）
+- **任何 Critical（含功能损坏，不只安全类）一律 `block`**；**路径 A 第 5 轮安全类 High → `block`（不转 debt）**；**路径 B** 第 5 轮仍有任何 Critical/High → `block`
+- `debt` 数组**仅承载**路径 A 第 5 轮的非安全类 High；Medium/Low 记账不进入 debt 数组
+
+> **术语区分**：本技能=**复检轮**（审查→修复→复检）；`br-scope-check`=**视角轮**（计划冲突审查，第 5 轮记 tradeoff 不阻塞）；`subagent-delegation`=**修复轮**（子代理单任务修复，第 5 轮停止派发）。三处"上限 5 轮"语义不同，勿串用。
 
 ---
 
@@ -309,22 +349,46 @@ description: |
 
 ```yaml
 review_result:
-  verdict: pass | conditional | block
+  verdict: pass | conditional | conditional_with_debt | block
+  rounds: 3                  # 实际执行的总轮数（第 1 轮初检 + 复检轮，≤5）
   critical_count: 0
   high_count: 0
   issues:                  # 按严重度降序（critical → high → medium → low → nit）
-    - severity: critical | high | medium | low | nit
+    - id: review-issue-1   # 稳定唯一 id，跨轮沿用（去重/翻转按 id）
+      severity: critical | high | medium | low | nit
+      source: task | big-review   # 来源：run 任务级 / 大审查
       file: src/auth/login.ts
-      line: 42              # 可选，定位到行
+      line: 42              # 可选，定位到行（仅展示，不参与去重）
       summary: 密码明文传给日志
+      root_cause: 安全      # 受控词表：正确性/可读性/架构/安全/性能/外部依赖/规范设计
+      status: open | fix_pending | fixed | parked | deferred | unresolved
+      fix_evidence: "npm test -- ... → PASS"   # 修复后重验命令+输出（status=fixed 时必填）
+      found_round: 1
       suggestion: 改为只记录用户 ID
+  aggregated_issues:       # 跨轮聚合视图（去重后，按 id）
+    - id: review-issue-1
+      first_round: 1
+      status: fixed
+  unresolved:              # 第 5 轮仍存在、需升级用户/转 debt 的 issue id 列表
+    - review-issue-1
+  debt:                    # 仅承载路径 A 第 5 轮 High 非安全类（转债务，需用户显式豁免）
+    - id: review-issue-2
+      file: src/auth/login.ts   # 债务定位（供下次运行复查，不依赖 diff 范围）
+      line: 42
+      severity: high
+      note: 已知 HIGH，用户显式豁免后放行
+      waived: false         # 用户显式豁免后置 true（审计记录）
+      waived_by: ""         # 豁免时记录用户原话（证据链，防模型自标豁免）
 ```
 
-**`verdict` 三种取值的含义**：
-- `pass`：没有 Critical/HIGH 问题，可放行发布。
-- `conditional`：有 Medium/Low/Nit 问题，但都不阻塞——容易修的建议顺手修，复杂的记录为技术债继续流程。
-- `block`：有 Critical 或 HIGH 问题，**禁止放行**。`/br-full-dev` 阶段 4 和 `/br-ship` 必须据此拦截。
+**`verdict` 四态含义**：
+- `pass`：无任何未决问题（含仅 NIT），可放行发布。
+- `conditional`：有记账 Medium/Low 问题（记账走 `review.issues[]`，不进入 debt 数组）——不阻塞。
+- `conditional_with_debt`：**仅路径 A** 第 5 轮仍有 High（**非安全类**）转 debt——阶段 5 必须逐条披露并在用户**显式豁免**（写入 `debt[].waived=true`）后才放行。
+- `block`：**任何 Critical**（含功能损坏）或**路径 A 第 5 轮安全类 High** 或**路径 B 第 5 轮仍有任何 Critical/High**——**禁止放行**。`/br-full-dev` 阶段 4、`/br-ship` 必须据此拦截/升级用户。
 
-**为什么需要这个契约**：`/br-full-dev` 阶段 4 要求"发现 Critical/HIGH 自动修复后重跑局部测试才能放行"，`/br-ship` 需要据此判断是否安全发布。没有结构化返回，上层只能靠自然语言前缀猜测严重度，容易漏判。这个契约让放行/拦截决策有明确的数据依据。
+**为什么需要这个契约**：`/br-full-dev` 阶段 4 要求"修复→复检轮循环（≤5 轮），第 5 轮仍不干净按严重度分流"；`/br-ship` 需要据此判断是否安全发布。没有结构化返回，上层只能靠自然语言前缀猜测严重度，容易漏判。这个契约让放行/拦截决策有明确的数据依据。`conditional_with_debt` 的 High 债务化只允许路径 A 且非安全类；**安全类 High 与任何 Critical 在任何路径都不转 debt**。
 
 **与 state.json 的衔接**：上层命令把 `review_result` 整体写入 `state.json` 的 `review` 字段，`/br-status` 据此渲染审查结论，`/br-ship` 据此判断 `verdict` 是否允许发布。
+
+**独立入口的 BASE 初始化**：用户单独 `/br-review`（无活跃 run）时，审查范围 = BASE 之后全部 diff——若 state 无 `base`，先记录 `base = git rev-parse HEAD`，并提示"工作区中 BASE 之前的预存改动不在本次审查范围"。

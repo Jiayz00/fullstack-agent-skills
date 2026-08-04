@@ -55,6 +55,10 @@ argument-hint: [可选：补充发布说明]
 | 场景 | 处理 |
 |------|------|
 | 工作区干净（没有待发布的变更） | 提示"没有可发布的变更。请先运行 `/run` 实现任务。" |
+| `review` 缺失或 `review.verdict` 缺失（未跑 /br-review） | 提示"尚未通过 /br-review 代码审查，确认发布？"（询问用户） |
+| `global_check` 有失败项 | 禁止发布，提示先修复全量验证失败 |
+| `review.verdict=block` | 禁止发布，提示有 Critical/安全类 High 未修，升级用户 |
+| `review.verdict=conditional_with_debt` | 需用户对 debt 逐条显式豁免（写 `debt[].waived=true`）后才发布 |
 | `git push` 失败（远程有新提交） | 提示"远程有新提交，请先 `git pull --rebase` 后重试" |
 | `git push` 失败（无权限/无远程） | 提示"推送失败：{错误信息}。可检查远程仓库配置或手动推送" |
 
