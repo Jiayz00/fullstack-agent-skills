@@ -100,6 +100,47 @@ function checkConflict(destSkillsDir, sourceSkills) {
   return clashes;
 }
 
+/** opencode 专用：给 persona 文件注入 subagent + read-only frontmatter（tools 已弃用，只读用 permission） */
+function injectPersonaFrontmatter(content, mode) {
+  if (mode !== 'opencode') return content;
+  const clean = content.replace(/^\uFEFF/, '');
+  const m = clean.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  let inner = m ? m[1] : '';
+  inner = inner
+    .replace(/^name:.*$/gm, '')                               // opencode 用文件名作 agent 名，name 键是多余 model option
+    .replace(/^mode:.*$/gm, '')                               // 防重复键
+    .replace(/^permission:(\r?\n(?:[ \t]+.*\r?\n?)*)?/gm, '') // 防重复键（含缩进子项）
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+  const injection = 'mode: subagent\npermission:\n  edit: deny\n  bash: deny';
+  const body = m ? clean.slice(m[0].length) : clean;
+  return '---\n' + (inner ? inner + '\n' : '') + injection + '\n---\n' + body;
+}
+
+/** 复制 agents/ 下 persona 到有原生 subagent 机制的工具（opencode 注入 frontmatter，claude 原样） */
+function installPersonas(agentKey, cfg, dirs, dryRun) {
+  if (!dirs.agentsDir) return;
+  const srcDir = path.join(PKG_ROOT, 'agents');
+  if (!fs.existsSync(srcDir)) return;
+  const personaFiles = fs.readdirSync(srcDir).filter(f => f.endsWith('.md'));
+  if (!personaFiles.length) return;
+  if (dryRun) {
+    info('dry-run: 将复制 ' + personaFiles.length + ' 个 persona -> ' + dirs.agentsDir);
+    return;
+  }
+  ensureDir(dirs.agentsDir);
+  for (const f of personaFiles) {
+    const dest = path.join(dirs.agentsDir, f);
+    if (fs.existsSync(dest)) {
+      warn('目标已存在同名 persona: ' + dest + '（将被本包覆盖；如非本包前次安装请留意）');
+    }
+    let content = fs.readFileSync(path.join(srcDir, f), 'utf8');
+    if (cfg.personaFrontmatter) content = injectPersonaFrontmatter(content, cfg.personaFrontmatter);
+    fs.writeFileSync(dest, content, 'utf8');
+  }
+  ok('personas 已复制: ' + dirs.agentsDir + ' (' + personaFiles.length + ')');
+}
+
 // ---------------------------------------------------------------- vendor
 
 function pullVendor(configRoot, agents, dryRun) {
@@ -167,6 +208,7 @@ function agentHomeRoot(agentKey, agents, scope, prefix) {
     return {
       skillsDir: path.join(cwd, cfg.projectSkillsDir || '.opencode/skills'),
       commandsDir: cfg.projectCommandsDir ? path.join(cwd, cfg.projectCommandsDir) : null,
+      agentsDir: cfg.projectAgentsDir ? path.join(cwd, cfg.projectAgentsDir) : null,
       instructionsFile: instructionsFile,
       configFile: null,
       root: cwd,
@@ -175,6 +217,7 @@ function agentHomeRoot(agentKey, agents, scope, prefix) {
   return {
     skillsDir: path.join(base, cfg.skillsDir),
     commandsDir: cfg.commandsDir ? path.join(base, cfg.commandsDir) : null,
+    agentsDir: cfg.agentsDir ? path.join(base, cfg.agentsDir) : null,
     instructionsFile: cfg.instructionsFile ? path.join(base, cfg.instructionsFile) : null,
     configFile: cfg.configFile ? path.join(base, cfg.configFile) : null,
     root: base,
@@ -261,6 +304,9 @@ function installForAgent(agentKey, opts) {
   } else {
     info('dry-run: 将复制 references -> ' + refsDir);
   }
+
+  // personas（有原生 subagent 机制的工具：opencode / claude-code）
+  installPersonas(agentKey, cfg, dirs, dryRun);
 
   // 指令片段（幂等追加）
   if (cfg.rulesFragment) {
@@ -428,6 +474,8 @@ module.exports = {
   loadAgents,
   installForAgent,
   detectAgent,
+  installPersonas,
+  injectPersonaFrontmatter,
   stripMarkedBlock,
   appendMarkedBlock,
   parseJsonc,

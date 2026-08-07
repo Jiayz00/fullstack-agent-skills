@@ -126,6 +126,8 @@ description: |
 
 文件名格式：`YYYY-MM-DD-<topic>-design.md`
 
+> 写完后按 `references/traceability.md` **P7** 登记到 `.buildrail/index.md`（type=idea，状态 draft→approved）。
+
 **设计文档模板**：
 
 ```markdown

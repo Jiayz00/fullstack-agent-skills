@@ -7,6 +7,11 @@
 | 文档 | 内容 |
 |---|---|
 | **[docs/USAGE.md](docs/USAGE.md)** | **详细使用文档**：包结构、安装、路由机制、日常场景、各工具适配、更新/卸载、故障排查、开发维护、常见问题 |
+| **[docs/agents.md](docs/agents.md)** | 专项审查 Personas（4 个）与 persona↔复检轮映射 |
+| **[docs/adoption-guide.md](docs/adoption-guide.md)** | 落地指南：绿地全生命周期 / 存量验证优先两条路径 |
+| **[docs/skill-anatomy.md](docs/skill-anatomy.md)** | 技能编写规范（SKILL.md 结构要求） |
+| **[docs/comparison.md](docs/comparison.md)** | 与 Superpowers / Matt Pocock skills 的对比 |
+| **[docs/UPSTREAM-SNAPSHOT.md](docs/UPSTREAM-SNAPSHOT.md)** | addyosmani 上游快照记录（来源 commit + 文件清单 + 本地增强标记） |
 | **[AI-INSTALL.md](AI-INSTALL.md)** | AI 场景感知自动安装指引 |
 | **[CHANGELOG.md](CHANGELOG.md)** | 版本变更记录 |
 | **[licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md)** | 上游来源与版权声明 |
@@ -60,6 +65,27 @@ codex plugin marketplace add https://github.com/Jiayz00/fullstack-agent-skills.g
 
 > 完整安装选项（`--agent` / `--scope` / `--prefix` / `--dry-run` / `--no-vendor`）与逐工具说明见 [docs/USAGE.md#2-安装](docs/USAGE.md#2-安装)。
 
+## 专项审查 Personas（agents/）
+
+仓库根 `agents/` 提供 4 个专项审查人格（上游 addyosmani 引入），作为 `/br-review` 复检轮子代理按根因动态派发（映射见 [docs/agents.md](docs/agents.md)）：
+
+- **code-reviewer** — 五轴全景审查（默认复检执行者）
+- **security-auditor** — 安全专项（安全根因 / 任何 Critical）
+- **test-engineer** — 覆盖与测试专项
+- **web-performance-auditor** — Web 性能专项
+
+安装时自动接入：opencode → `~/.config/opencode/agents/`（注入 subagent+read-only）；Claude Code → `~/.claude/agents/`（原样复制，自动发现）。
+
+## 评价与质量门禁（evals + 测试）
+
+- **结构校验**：`npm run test:validate` 校验 24 个 addyosmani 技能 frontmatter。
+- **触发路由**：`npm run test:evals` 对 24 个 addyosmani 技能做 TF-IDF 触发路由测试（rank-1 基线，硬门禁=危险反向路由 + rank-1 率，词表缺口输出为诊断）。
+- **CI**：`node --test` + validate + evals 三关全绿（Node 18/20/22）。
+
+## 文档留痕与溯源（.buildrail/index.md）
+
+每次需求/计划/审查/验证/调试都落盘留痕，`.buildrail/index.md` 作为路由文档记录所有子文档（文档路由表 / 运行历史 / 决策记录），`/br-status` 渲染溯源视图；发布时 br-ship 把文档链路与决策快照进 CHANGELOG。契约见 [references/traceability.md](references/traceability.md)，审查纪律见 [references/review-convergence.md](references/review-convergence.md)。
+
 ## 各工具安装位置
 
 | 工具 | 技能目录 | 命令 | 指令文件 |
@@ -100,14 +126,16 @@ node cli/install.js                 # 覆盖式更新（标记块幂等，不重
 ## 路由规则
 
 - **一个主路由**：addosmani 六阶段为唯一自动路由；禁止同时运行两套完整方法论
-- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）；**改前端需求含糊先澄清**由 `frontend-requirement-interview` + 常驻规则执行（现状盘点+十维澄清，明确后再动手，与 interview-me/redesign/apply-aesthetic 边界分工）；**方案/计划动手前冲突审查**由增强版 `br-scope-check` + 常驻规则执行（18 维检查 + 多轮多角色多角度 ≤5 轮，审方案与执行计划 vs 现有项目）；**合并前代码审查多轮复检**由 `br-review`/`code-review-and-quality` 执行（任务级 review + 大审查复检轮 ≤5 轮 + verdict 四态，见 docs/USAGE.md 3.8）；**UI 产物交稿/验收前反 AI 味审查**由 `design-review` + 常驻规则执行（加载 `references/anti-slop-checklist.md`，吸收 Hallmark/Impeccable 方法论，见 docs/USAGE.md 3.9）
+- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）；**改前端需求含糊先澄清**由 `frontend-requirement-interview` + 常驻规则执行（现状盘点+十维澄清，明确后再动手，与 interview-me/redesign/apply-aesthetic 边界分工）；**方案/计划动手前冲突审查**由增强版 `br-scope-check` + 常驻规则执行（18 维检查 + 多轮多角色多角度无上限，收敛才 APPROVED，审方案与执行计划 vs 现有项目）；**合并前代码审查多轮复检**由 `br-review`/`code-review-and-quality` 执行（任务级 review + 大审查复检轮无上限 + verdict 二态，零非-NIT 问题才 pass，见 docs/USAGE.md 3.8）；**UI 产物交稿/验收前反 AI 味审查**由 `design-review` + 常驻规则执行（加载 `references/anti-slop-checklist.md`，吸收 Hallmark/Impeccable 方法论，见 docs/USAGE.md 3.9）
 - 完整规则见 [config/agents-rules.md](config/agents-rules.md)
 
 ## 开发
 
 ```bash
 node cli/install.js --help   # 安装器帮助
-# 测试: 见 .buildrail/plans 中的验证步骤
+npm test                     # 单元/集成测试（node --test，38 项）
+npm run test:validate        # 24 个 addyosmani 技能结构校验
+npm run test:evals           # 触发路由测试（rank-1 基线）
 ```
 
 ## 致谢

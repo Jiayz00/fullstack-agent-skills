@@ -17,6 +17,7 @@ description: |
 - 若无活跃 run（state.json 不存在或 `run.status !== "running"`）→ 视为入口（用户单独 `/br-debug`），覆盖式初始化：`run.command: "br-debug"`、`run.path: "step"`、`phase.current: "debug"`、`phase.label: "深度调试"`
 - 若已有活跃 run（被 `/run` 或 `/br-bugfix` 编排调用）→ 不覆盖 run，只更新对应任务的 `attempts`/`failure` 字段，并在重试耗尽时返回 `debug_result` 契约
 - 修复成功 → 对应任务 `status: "done"`；3 次失败 → `status: "failed"` + 写入 `failure`
+- 调试完成后按 `references/traceability.md` **P7** 登记 `.buildrail/index.md`（type=debug，含结论摘要）
 
 ## 硬性规则
 

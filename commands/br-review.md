@@ -28,8 +28,8 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 4. 分类发现（标 5 级严重度：Critical/HIGH/MEDIUM/LOW/NIT）
 5. 验证"验证"（测试、构建、手动验证是否充分）
 6. 死代码卫生检查
-7. **多轮复检循环**（≤5 轮，见 skill「多轮大审查循环」）：第 1 轮五轴 + 合并任务级 `review.issues[]` → 汇总表 + 根因分析 → 修复 Critical/High → fresh-context 复检；第 2-5 轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）
-8. 终止 → `verdict` 四态（pass / conditional / conditional_with_debt / block）
+7. **多轮复检循环**（无上限，收敛才放行，见 skill「多轮大审查循环」与 `references/review-convergence.md`）：第 1 轮五轴 + 合并任务级 `review.issues[]` → 汇总表 + 根因分析 → 修复 → fresh-context 复检；后续轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）；零非-NIT 问题才 pass
+8. 终止 → `verdict` 二态（pass / block）：零非-NIT 问题才 pass；未决问题升级用户或用户显式豁免（`waived` 证据链）
 
 **安全/性能维度**按需展开对应参考文件：
 - 安全：`references/security-checklist.md`
@@ -57,7 +57,7 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 > "✅ 代码审查完成。
 > 审查通过可运行 `/br-ship` 发布；发现问题用 `/run` 修复后重跑，或手动改后用 `/br-verify` 验收。"
 
-更新 state.json：`run.status: completed`、`run.updated_at`、`review` 字段（含 `verdict`/`rounds`/`aggregated_issues`/`unresolved`/`debt`）。
+更新 state.json：`run.status: completed`、`run.updated_at`、`review` 字段（含 `verdict`/`rounds`/`direction_adjustments`/`aggregated_issues`/`unresolved`/`waived`）。
 
 ---
 

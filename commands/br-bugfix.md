@@ -77,7 +77,7 @@ argument-hint: <bug 描述或错误信息>
    - 调用 `/br-test` 补充/更新测试套件。
 3. **多维验收与审查**（并行或依次执行）：
    - 调用 `/br-verify` 逐项验证 Bug 是否被消除（必须全部 PASS）。
-   - 调用 `/br-review` 进行五轴审查，确保修复没有引入架构耦合或安全漏洞。遇到 HIGH 问题必须修。**bugfix 路径降级为单轮审查（单轮模式）**（不进入 ≤5 轮复检循环），聚焦本次修复 diff，发现问题当场修。
+   - 调用 `/br-review` 进行五轴审查，确保修复没有引入架构耦合或安全漏洞。遇到任何非-NIT 问题必须修。**bugfix 路径降级为单轮审查（单轮模式）**（不进入复检轮循环），聚焦本次修复 diff，发现问题当场修。
 4. **发布**：
    - 全部门禁通过后，调用 `/br-ship` 发布变更。
 
@@ -86,6 +86,6 @@ argument-hint: <bug 描述或错误信息>
 ## 异常处理与总结
 
 - 任何需要暂停询问用户的情况，只在遇到明确 🔴 标记（如 S3 重试耗尽）时发生。
-- **运行结束写 state.json**：`run.status: completed`（或 failed/aborted）、`run.updated_at`、`phase.current` 最终值、`global_check` 全量验证结果。
+- **运行结束写 state.json**：`run.status: completed`（或 failed/aborted）、`run.updated_at`、`phase.current` 最终值、`global_check` 全量验证结果。并按 `references/traceability.md` **P7** 在 `.buildrail/index.md` 运行历史 append 一行。
 - 完成后，简短向用户总结："✅ 已按 [级别] 路径完成 Bug 修复、测试与发布。"
 - 跑飞了用 `/br-status` 查看诊断。后续还有 bug 继续用 `/br-bugfix`，要做新功能用 `/br-full-dev`（全自动）或 `/idea`（分步）。

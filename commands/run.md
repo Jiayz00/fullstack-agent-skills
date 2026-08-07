@@ -237,7 +237,7 @@ argument-hint: [可选：指定从哪个任务开始，如 "从 task-003 开始"
 
 ## 第五步：输出总结
 
-**写入 state（最终态）**：`run.status: completed`、`run.updated_at`、`stats` 最终值。
+**写入 state（最终态）**：`run.status: completed`、`run.updated_at`、`stats` 最终值。并按 `references/traceability.md` **P7** 在 `.buildrail/index.md` 运行历史 append 一行（关联 idea/plan/review 文档）。
 
 > 提示用户："📋 完整进度与跳过原因已记录在 `/br-status`，随时可查。"
 

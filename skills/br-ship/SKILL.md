@@ -15,27 +15,27 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 - 发布前检查 `review` 字段（见下方门禁规则）：
   - `review` 缺失 **或 `review.verdict` 缺失**（未跑大审查）→ **提示"尚未通过 /br-review 代码审查，确认发布？"**（与第零步的提交确认**合并为一次询问**；此提示属**用户覆盖型软门禁**，非硬停）
   - `global_check` 存在且含失败项 → **禁止发布**（硬门禁），提示先修复全量验证失败
-  - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有 Critical（任何类）/安全类 High/未决 C-H 未修
-  - `review.verdict === "conditional_with_debt"` → 校验 `review.debt` **非空且逐条 `waived=true`**，且豁免时把用户原话写入 `debt[].waived_by`（证据链，防模型自标豁免）；否则禁止发布
+  - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有未决非-NIT 问题（含任何 Critical/High/Medium/Low）未修或未豁免
+  - `review.verdict === "pass"` 但 `review.unresolved` 非空且未逐条 `waived=true` → **禁止发布**，提示先取得用户显式豁免（把用户原话写入 `waived[].waived_by`，证据链，防模型自标豁免）
+  - `review.waived` 中任一豁免项 `waived_by` 为空/占位 → **禁止发布**，提示补录用户原话（豁免必须用户显式拍板并留证）
 - 发布完成：`run.status: "completed"`、`run.updated_at`
 
-## 门禁规则（verdict 四态）
+## 门禁规则（verdict 二态 + 豁免）
 
 | 条件 | 放行 |
 |---|---|
 | `review` 缺失 或 `review.verdict` 缺失 | 提示"尚未通过 /br-review"，询问确认 |
 | `global_check` 有失败项 | 禁止发布，先修复全量验证 |
-| `pass` | 放行 |
-| `conditional` | 放行（附记账列表） |
-| `conditional_with_debt` | 需用户对 debt 逐条显式豁免（写 `debt[].waived=true`）后放行 |
-| `block` | 禁止发布，升级用户 |
+| `pass` 且无未决非-NIT 问题 | 放行 |
+| `block` 但用户对全部未决问题显式豁免（`waived[].waived=true`） | 放行（附豁免列表） |
+| `block` 且存在未豁免未决问题 | 禁止发布，升级用户 |
 
 ## 职责
 1. **向用户汇报本次改动并请求确认**（人工把关 human-in-the-loop，不自动提交）
 2. 提交代码（仅当用户明确同意）
 3. 推送代码到远程仓库（仅当用户明确同意）
 
-> **不碰 CHANGELOG。** BuildRail 不假设用户维护变更日志，也不强制创建。用户想记变更，自己用 commit message 或别的工具。BuildRail 只管 commit + push。
+> **CHANGELOG / 溯源快照。** BuildRail 默认不假设用户维护变更日志，也不强制创建。**启用判据**：项目根存在 `.buildrail/index.md`（溯源登记已启用）即视为启用。启用时 br-ship 在发布前把本次文档链路与决策摘要快照进 CHANGELOG 对应条目（Keep a Changelog 格式，只写 `[Unreleased]` 或新版本条目，不改历史）；**若仓库无 `CHANGELOG.md`，不擅自创建**——跳过快照，在汇报中告知用户"已跳过溯源快照（无 CHANGELOG）"。未启用溯源登记 → 只管 commit + push，不碰 CHANGELOG。
 
 ## 第零步：汇报本次改动并请求确认（人工把关门控，human-in-the-loop）
 
@@ -51,7 +51,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 
 1. **做了什么**：本次实现/修复的功能点（X / Y / Z），简明列出。
 2. **改了哪些文件**：文件列表 + 每个文件的一句话改动概述（如 `src/auth.ts — 新增登录校验逻辑`）。
-3. **审查结果**：五轴审查各轴结论 + verdict（pass/conditional/conditional_with_debt/block）；**未决问题 unresolved 与债务 debt 数量**（如有则逐条列出摘要）。
+3. **审查结果**：五轴审查各轴结论 + verdict（pass/block）；**未决问题 unresolved 与豁免数量**（如有则逐条列出摘要）。
 4. **当前状态**：明确告知"以上改动都还在缓存区（工作区），**尚未提交**"。
 
 ### 请求确认

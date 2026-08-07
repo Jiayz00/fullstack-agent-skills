@@ -11,8 +11,9 @@
 - **来源**: https://github.com/addyosmani/agent-skills
 - **作者**: Addy Osmani, Federico Bartoli, Joan León
 - **许可证**: MIT
-- **收录内容**: 六阶段全流程 skills（`skills/` 中无前缀 24 个）、references 检查清单（`references/`）
+- **收录内容**: 六阶段全流程 skills（`skills/` 中无前缀 24 个）、references 检查清单（`references/`）、4 个专项审查 personas（`agents/`，原样）、24 个评价用例（`evals/cases/`，原样）、4 份文档（`docs/agents.md`、`docs/adoption-guide.md`、`docs/skill-anatomy.md`、`docs/comparison.md`，均加本地化说明）
 - **版权**: Copyright (c) 2025 Addy Osmani
+- **备注**: `scripts/validate-skills.js`、`scripts/run-evals.js`、`references/review-convergence.md`、`references/traceability.md` 为本包自研文件（不属上游，MIT 归本包）；`docs/UPSTREAM-SNAPSHOT.md` 为本包维护的上游快照记录。
 
 ## 2. iZiTTMarvin/BuildRail
 

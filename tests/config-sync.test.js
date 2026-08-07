@@ -8,7 +8,7 @@
  *   2. 技能目录扫描（镜像 install.js listSkillDirs 逻辑）可发现自有技能且无重名
  *   3. 5 个含路由的 config 变体均含各自有技能引用 + 轻量常驻标记 + 前端澄清常驻行 + 冲突审查常驻行 + ponytail 回退行（opencode.json 无路由内容）
  *   4. opencode.json 保持不动（不含任何自有技能名 / 前端澄清标记）
- *   5. cli/install.js 未被本次改动修改（不改安装器约束）
+ *   5. cli/install.js 语法合法且导出核心函数（安装器演进合法化——新增 installPersonas 后不再锁死"不改安装器"）
  */
 
 const { test } = require('node:test');
@@ -76,36 +76,6 @@ function readFrontmatter(file) {
   let content = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
   const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   return m ? m[1] : '';
-}
-
-function isGitRepo() {
-  try {
-    execSync('git rev-parse --is-inside-work-tree', { cwd: PKG_ROOT, stdio: 'ignore' });
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-/** git 仓库是否有首个提交（空仓库 HEAD 不存在时，git diff HEAD 会失败） */
-function hasHeadCommit() {
-  try {
-    execSync('git rev-parse --verify --quiet HEAD', { cwd: PKG_ROOT, stdio: 'ignore' });
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-/** 返回 true 表示 install.js 被改动、未被 git 跟踪或 git 不可用 */
-function installJsHasUncommittedChanges() {
-  try {
-    execSync('git ls-files --error-unmatch cli/install.js', { cwd: PKG_ROOT, stdio: 'ignore' });
-    execSync('git diff --quiet HEAD -- cli/install.js', { cwd: PKG_ROOT, stdio: 'ignore' });
-    return false;
-  } catch (e) {
-    return true;
-  }
 }
 
 for (const skill of PACKAGE_OWNED_SKILLS) {
@@ -248,6 +218,12 @@ test('config-sync: 技能总数 = 上游快照 50 + 包自有技能数（防漏�
   }
 });
 
-test('config-sync: cli/install.js 未被改动（不改安装器约束）', { skip: !isGitRepo() || !hasHeadCommit() }, () => {
-  assert.strictEqual(installJsHasUncommittedChanges(), false, '本需求不应改动 cli/install.js');
+test('config-sync: cli/install.js 语法合法且导出核心函数（安装器可演进）', () => {
+  const file = path.join(PKG_ROOT, 'cli', 'install.js');
+  assert.ok(fs.existsSync(file), `缺少 ${file}`);
+  execSync(`${JSON.stringify(process.execPath)} --check ${JSON.stringify(file)}`, { cwd: PKG_ROOT, stdio: 'ignore' });
+  const inst = require(file);
+  for (const key of ['loadAgents', 'installForAgent', 'detectAgent', 'installPersonas']) {
+    assert.strictEqual(typeof inst[key], 'function', `install.js 应导出 ${key}`);
+  }
 });

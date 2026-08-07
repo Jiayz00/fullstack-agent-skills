@@ -19,3 +19,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: node --test
         working-directory: .
+      - run: node scripts/validate-skills.js
+        working-directory: .
+      - run: node scripts/run-evals.js
+        working-directory: .

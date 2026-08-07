@@ -28,7 +28,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 - PLAN（任务拆分）→ `planning-and-task-breakdown`
 - BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`；执行已拆计划且存在可独立子任务时用 `subagent-delegation`（模型按规则自主决定是否派发子代理；先按 `subagent-delegation` 决策，不派发时回退 `incremental-implementation` 逐块执行）；写代码前用 `yagni-decision-ladder` 过最小化决策阶梯（轻量常驻见下）
 - VERIFY（验证）→ `browser-testing-with-devtools`、`debugging-and-error-recovery`
-- REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`（多轮复检 ≤5 轮）；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单：诚实文案/伪 chrome/token 纪律/结构轮换）
+- REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`（多轮复检，无上限，零问题才 pass，收敛判据见 `references/review-convergence.md`）；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单：诚实文案/伪 chrome/token 纪律/结构轮换）
 - SHIP（交付）→ `shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`documentation-and-adrs`
 
 ## 轻量常驻：最小化决策阶梯
@@ -37,9 +37,11 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 **改前端/UI 前先做十维澄清**：改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须先澄清后动手，不得跳过（`/br-*` 显式命令除外）：①读现有代码确认现状；②按十维（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+数据/交互/文案澄清；③产出需求清单逐项确认；④明确后按状态进入下游：**风格/目标已定但范围含糊 → 澄清后进 apply-aesthetic / redesign；连目标都说不清 → 进 spec-driven-development；范围已明直接改 → frontend-ui-engineering**。技能：`frontend-requirement-interview`。**全栈/新项目含糊需求先走 interview-me，其中前端部分再走本技能，不重复触发。**
 
-**方案/计划产出后、动手实现前先过冲突审查**：方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（≤5 轮），Critical/High 修复后再动手，未决记 tradeoff。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（**降级形态**：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
+**方案/计划产出后、动手实现前先过冲突审查**：方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（无上限），Critical/High 修复后再动手，收敛（HIGH=0）才通过，未决冲突升级用户或显式豁免（不再自动记 tradeoff）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（**降级形态**：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
 
 **设计/UI 产物交稿或验收前先过反 AI 味清单**：生成的页面/组件交稿前、或审查他人 UI 时，用 `design-review` 加载 `references/anti-slop-checklist.md`（吸收 Hallmark/Impeccable 方法论）：诚实文案（禁编造指标/证言/logo）→ 伪 chrome（禁手画浏览器/手机/IDE 框）→ token 纪律（禁内联色值/字体）→ 结构轮换（连续输出不同宏结构，见 `references/macrostructures.md`）→ 响应式翻车项。Critical/HIGH 修复后再交。借鉴风格：用户贴截图/URL 想模仿某站 → `image-to-code`（DNA 诊断先行，拒绝模板市场）。可选用 `npx impeccable detect <path>` 做机器确定性核对。
+
+**轻量常驻：文档留痕与溯源登记**——写/改任何需求、计划、审查报告、验证证据、调试记录后，按 `references/traceability.md` **P7** 登记到 `.buildrail/index.md`（文档路由表 / 运行历史 / 决策记录）。
 
 ## 分层路由决策
 
@@ -66,7 +68,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 | 技能内引用 | 实际位置 |
 |---|---|
-| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`） | 本机配置目录下的 `references/`（安装器已复制） |
+| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`；另含本包自研 `review-convergence.md`、`traceability.md`） | 本机配置目录下的 `references/`（安装器已复制） |
 | ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/`、`components/`、`design-systems/`、`taste/` 等 | 本机配置目录下的 `vendor/ux-ui-agent-skills/`（安装时从 GitHub 拉取） |
 | BuildRail 的 `shared/file-ops.md`、`shared/state-schema.md`、`shared/two-paths.md` | 安装**不包含** `shared/` 目录，按其契约描述内联解释执行，不要去找文件 |
 | superpowers 的方法论 skill | 本机配置目录下的 `vendor/superpowers/skills/`（已被吸收进 `subagent-delegation` 技能，仅深度参考，不作为独立活跃技能） |

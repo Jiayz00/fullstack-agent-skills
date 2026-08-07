@@ -35,7 +35,7 @@ description: |
 - 找到 → 读取文档内容
 - 未找到 → 提示用户先运行 `/idea`
 
-如果文档末尾有 `## 范围挑战结果` 或旧版英文标题 `## Scope Check 结果`，读取检查结果，关注 HIGH 问题和 tradeoff（权衡取舍）。
+如果文档末尾有 `## 范围挑战结果` 或旧版英文标题 `## Scope Check 结果`，读取检查结果，关注 HIGH 问题（未决项按升级/显式豁免处理；"tradeoff" 字样仅历史旧数据兼容，新纪律不再写入）。
 
 ### 第二步：扫描项目结构
 
@@ -146,6 +146,8 @@ task-003: 实现个人资料页（组件 + API + 测试）
 
 文件名格式：`YYYY-MM-DD-<topic>-plan.md`
 
+> 写完后按 `references/traceability.md` **P7** 登记到 `.buildrail/index.md`（type=plan，关联上游 idea；状态 draft→approved）。
+
 **计划文件模板**：
 
 ```markdown
@@ -169,9 +171,9 @@ task-003: 实现个人资料页（组件 + API + 测试）
 | 用户注册 | task-002 |
 
 ## 冲突审查结果
-{由多轮多角色冲突审查（br-scope-check，多轮多角色多角度，上限 5 轮）回填。
- 记录方案/计划与现有项目的冲突及处理：Critical/High 已修复项、未决项（记为 tradeoff）}
-- [ ] {冲突 1}：{处理方式（已修复 / tradeoff）}
+{由多轮多角色冲突审查（br-scope-check，多轮多角色多角度，无上限，收敛才 APPROVED）回填。
+ 记录方案/计划与现有项目的冲突及处理：Critical/High 已修复项、未决项（升级用户或显式豁免，不再自动记 tradeoff）}
+- [ ] {冲突 1}：{处理方式（已修复 / 升级豁免）}
 - [ ] {冲突 2}：{处理方式}
 
 ## 任务列表
