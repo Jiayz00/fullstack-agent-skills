@@ -102,6 +102,8 @@ test('global 安装: opencode personas 复制并注入 subagent+read-only frontm
     const content = fs.readFileSync(path.join(agentsDir, f), 'utf8');
     assert.ok(content.includes('mode: subagent'), `${f} 应注入 mode: subagent`);
     assert.ok(content.includes('permission:'), `${f} 应注入 permission（read-only）`);
+    assert.ok(!/^name:\s*\S+/m.test(content), `${f} opencode 应剥离 name 键（用文件名作 agent 名）`);
+    assert.ok(content.includes('edit: deny') && content.includes('bash: deny'), `${f} 应注入 read-only 值`);
   }
 });
 

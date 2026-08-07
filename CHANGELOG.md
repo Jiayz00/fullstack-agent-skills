@@ -4,6 +4,22 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- **审查纪律统一收紧（三处无上限 + 零问题才放行 + 方向失效自适应）**：新增共享契约 `references/review-convergence.md`（失效信号含净数量弹跳、方向诊断、自动策略调整、方向调整预算 ≤3、收敛才放行）；`br-review` 复检轮 / `br-scope-check` 视角轮 / `subagent-delegation` 修复轮去掉 ≤5 轮上限；verdict 四态改**二态（pass/block）**——零非-NIT 问题才 pass，删除 `conditional`/`conditional_with_debt`/`debt[]` 自动放行，未决问题唯一出口 = 用户显式豁免（`waived` 证据链）；移除 scope-check 的 tradeoff 自动放行（未决冲突收敛 HIGH=0 才 APPROVED）。全仓 ~60 处引用点同步（skills/commands/config 5 变体/docs/README）。
+- **4 个专项审查 persona**（`agents/`，上游引入）：code-reviewer / security-auditor / test-engineer / web-performance-auditor；`docs/agents.md` 写入 persona↔复检轮映射；安装器接入（opencode 注入 subagent+read-only frontmatter，claude 原样复制）。
+- **evals 评价装置（Tier 2 触发路由）**：引入上游 `evals/cases/*.json` ×24；自研 `scripts/run-evals.js`（TF-IDF 触发路由，语料限定 24 个 addyosmani 技能；硬门禁 = negative 反向路由 + positive 灾难性误路由(rank>8) + rank-1 率）+ `scripts/validate-skills.js`（结构校验）；进 CI；rank-1 基线 ≈82%。
+- **溯源路由留痕**：新增 `references/traceability.md`（登记契约 + `.buildrail/index.md` 四节 + 发布快照）；13 个 writer skill 接入登记；`br-status` 渲染溯源视图。
+- 上游快照记录 `docs/UPSTREAM-SNAPSHOT.md`；移植 adoption-guide / skill-anatomy / comparison / agents 文档。
+
+### 变更
+- `documentation-and-adrs` description 补充 ADR 路由词表（evals 触发言语料对齐）。
+
+### 修复
+- evals `--min-rank1` NaN/非法值静默失效 → 参数校验；分词先滤停用词再词干、保护 s 结尾实义词。
+- traceability 权威方向修正（index.md 为唯一权威，documents[] 降级可选镜像）。
+
 ## [0.3.0] - 2026-08-04
 
 ### 新增

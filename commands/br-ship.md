@@ -26,7 +26,7 @@ argument-hint: [可选：补充发布说明]
 2. 用户同意后：提交代码（`git add` 本次文件 + `git commit`，message 给用户过目）
 3. 推送到远程仓库（`git push`）
 
-> **CHANGELOG / 溯源快照。** BuildRail 默认不假设用户维护变更日志；若用户启用溯源登记（`references/traceability.md` P7），br-ship 在发布时把文档链路与决策摘要快照进 CHANGELOG 对应条目。否则只管 commit + push。
+> **CHANGELOG / 溯源快照。** BuildRail 默认不假设用户维护变更日志。**启用判据**：项目根存在 `.buildrail/index.md`。启用时 br-ship 把文档链路与决策摘要快照进 CHANGELOG 对应条目；**仓库无 `CHANGELOG.md` 时跳过快照并在汇报中告知**（不擅自创建）。未启用 → 只管 commit + push。
 
 ---
 

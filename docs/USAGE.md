@@ -31,7 +31,10 @@ fullstack-agent-skills/
 │   ├── yagni-decision-ladder  # 本包自有：写代码前最小化决策阶梯（吸收 ponytail）
 │   └── frontend-requirement-interview # 本包自有：改前端需求含糊时现状盘点+十维澄清
 ├── commands/                  # 13 个 BuildRail 中文命令
-├── references/                # 9 个检查清单（7 addyosmani + 2 吸收自 Hallmark/Impeccable）
+├── references/                # 11 个清单/契约（7 addyosmani + 2 吸收自 Hallmark/Impeccable + 2 本包自研 review-convergence/traceability）
+├── agents/                    # 4 个专项审查 persona（code-reviewer 等，安装时复制到 opencode/claude）
+├── evals/                     # 24 个 addyosmani 技能的评价用例（Tier 2 触发路由，配合 scripts/run-evals.js）
+├── scripts/                   # 自研校验/评价脚本（validate-skills.js、run-evals.js）
 ├── config/
 │   ├── agents-rules.md        # 通用路由规则（写入各工具指令文件）
 │   ├── opencode.json          # opencode 配置片段
@@ -43,6 +46,7 @@ fullstack-agent-skills/
 │   ├── agents.json            # 六工具映射表
 │   └── install.js             # 零依赖安装器
 ├── tests/                     # node:test 自动化测试
+├── docs/                      # 使用/落地/技能规范/上游快照文档
 ├── licenses/                  # 本包 MIT + 上游来源声明
 ├── .codex-plugin/             # Codex 插件清单
 ├── CHANGELOG.md               # 变更记录
@@ -53,7 +57,7 @@ fullstack-agent-skills/
 
 | 来源 | 贡献 | 角色 |
 |---|---|---|
-| addyosmani/agent-skills | 24 技能 + 7 检查清单 | 六阶段主流程（自动路由） |
+| addyosmani/agent-skills | 24 技能 + 7 检查清单 + 4 personas + 24 evals cases | 六阶段主流程（自动路由） |
 | iZiTTMarvin/BuildRail | 10 技能 + 13 命令 | 中文显式命令 |
 | plugin87/ux-ui-agent-skills | 16 技能 + 设计 kit | UI 风格/设计系统/无障碍 |
 | obra/superpowers | 方法论文档（vendor） | 方法论已被吸收进 `subagent-delegation`，仅深度参考 |
@@ -129,7 +133,8 @@ codex plugin marketplace add ./fullstack-agent-skills
 
 - **skills**：53 个技能 → 工具的全局技能目录
 - **commands**：13 个命令 → 工具的命令目录（Cursor 无命令机制，改为生成路由规则）
-- **references**：9 个检查清单 → 配置根目录 `references/`
+- **references**：11 个清单/契约 → 配置根目录 `references/`
+- **personas**（opencode/claude）：4 个审查 persona → `agents/`（opencode 注入 subagent+read-only frontmatter，claude 原样复制）
 - **路由规则**：追加到 AGENTS.md / CLAUDE.md / GEMINI.md 等（带标记块，幂等）
 - **配置**（仅 opencode）：合并 `instructions` + `permission` 到 opencode.json
 - **vendor**（仅 global）：git 拉取 ux-ui kit + superpowers + ponytail 到 `vendor/`
@@ -315,7 +320,7 @@ ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能�
    · 任务独立/S-M 大小/上下文压力大 → 派发 implementer 子代理执行
    · 独立只读调查/验证 → 并行派发 explore 类子代理
    · 单文件小改/强耦合/共享状态 → 自己直接做，不派发
-→ 每个子代理任务走"派发 → 报告 → 验收 → 修复循环(≤5轮)" → 记账 → 标完成
+→ 每个子代理任务走"派发 → 报告 → 验收 → 修复循环（无上限，收敛才停）" → 记账 → 标完成
 → 全部完成后交给 code-review-and-quality 终审
 ```
 

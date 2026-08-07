@@ -10,13 +10,13 @@
 
 | 技能内引用 | 实际位置 |
 |---|---|
-| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`） | `~/.gemini/references/`（安装器已复制） |
+| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`；另含本包自研 `review-convergence.md`、`traceability.md`） | `~/.gemini/references/`（安装器已复制） |
 | ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/` 等 | `~/.gemini/vendor/ux-ui-agent-skills/` |
 | BuildRail 的 `shared/` | 不包含，按契约内联执行 |
 | superpowers 方法论 | `~/.gemini/vendor/superpowers/skills/`（已被吸收进 `subagent-delegation` 技能，仅深度参考） |
 | ponytail 规则集 | `~/.gemini/vendor/ponytail/`（已被吸收进 `yagni-decision-ladder` 技能，仅深度参考） |
 
-主路由映射：DEFINE→`spec-driven-development`（改前端/UI 且需求含糊先 `frontend-requirement-interview` 现状盘点+十维澄清，明确后再进入）；PLAN→`planning-and-task-breakdown`；BUILD→`incremental-implementation`+`test-driven-development`+`subagent-delegation`（计划执行时模型自主决定是否派发子代理）+`yagni-decision-ladder`（写代码前过最小化决策阶梯）；VERIFY→`debugging-and-error-recovery`；REVIEW→`code-review-and-quality`（多轮复检，无上限，零问题才 pass，审查 UI/设计产物时用 `design-review` 含 `references/anti-slop-checklist.md` 反 AI 味清单）；SHIP→`shipping-and-launch`。
+主路由映射：DEFINE→`spec-driven-development`（改前端/UI 且需求含糊先 `frontend-requirement-interview` 现状盘点+十维澄清，明确后再进入）；PLAN→`planning-and-task-breakdown`；BUILD→`incremental-implementation`+`test-driven-development`+`subagent-delegation`（计划执行时模型自主决定是否派发子代理）+`yagni-decision-ladder`（写代码前过最小化决策阶梯）；VERIFY→`debugging-and-error-recovery`；REVIEW→`code-review-and-quality`（多轮复检，无上限，零问题才 pass，收敛判据见 `references/review-convergence.md`，审查 UI/设计产物时用 `design-review` 含 `references/anti-slop-checklist.md` 反 AI 味清单）；SHIP→`shipping-and-launch`。
 
 唯一自动路由为 addyosmani 六阶段；BuildRail `/br-*` 仅显式命令，勿自动触发。
 

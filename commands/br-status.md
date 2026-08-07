@@ -76,7 +76,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 **决策记录**：{K} 条（auto_decisions / 审查豁免）
 ```
 
-> 若 index.md 缺失但 state.json 的 `documents[]` 存在 → 以 `documents[]` 为准渲染等价视图。
+> 若 index.md 缺失（未启用溯源登记）→ 溯源视图不渲染；`state.json documents[]` 存在时按 documents[] 渲染等价视图（可选镜像，以 index.md 为准）。
 
 ## 第三步：渲染审查结论与问题账本
 

@@ -84,6 +84,8 @@
 - **Claude Code**：安装器把 persona 原样复制到 `~/.claude/agents/`，自动发现为 subagent，经 Agent 工具调用。
 - **cursor / gemini / codex / windsurf**：无本包 persona 自动安装；按系统提示词直接使用 persona 正文，或降级为映射 C 的换角色自查。
 - 各 persona 正文末尾的相对引用 `../docs/agents.md`：安装器在复制时若目标不含 docs/，该链接失效——用系统提示词使用 persona 时忽略该链接（本文件即为权威说明）。
+- **references 类相对引用**（如 web-performance-auditor 正文的 `references/performance-checklist.md`）：安装到用户配置后同样失效——子代理按 CWV 标准执行，不依赖失效链接。
+- **web-performance-auditor 的 CLI 路径**：安装器为审查子代理注入 `permission{bash: deny}`（read-only），deep mode 依赖 `npx lighthouse`/Chrome DevTools MCP 等 CLI 采集时会受限于此。默认放行只读安全；需要 CLI 采集时，用户可自行把安装出的 persona 文件里 `bash: deny` 改为 `bash: ask`，或依赖 MCP 通道。
 
 ## 新增 persona
 

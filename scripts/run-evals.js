@@ -10,8 +10,8 @@
  * 语料限定为 24 个 addyosmani 技能（case 的 skill_name 集合），排除 BuildRail/ux-ui/包自有技能，
  * 避免 53 技能全量语料干扰。不消费 evals[]（那是 Tier 3 行为级，需 tokens，不进 CI）。
  *
- * 硬门禁（阻塞 CI）：negative 错误排第一、rank-1 率 < --min-rank1。
- * positive 未进 top_k 与 owner 未排前为"词表诊断"（不阻塞），多为 description 词表缺口，
+ * 硬门禁（阻塞 CI）：negative 错误排第一、positive 排 >8（灾难性误路由）、rank-1 率 < --min-rank1。
+ * positive 未进 top_k 但 rank≤8 与 owner 未排前为"词表诊断"（不阻塞），多为 description 词表缺口，
  * 作为已知债跟踪（上游 #351 同类）；补 description 词表后自然收敛。
  * 当前测量基线 rank-1≈82%，默认门禁 75（留 headroom，防描述微调使 CI 闪烁）。
  *
@@ -47,23 +47,27 @@ function readDescription(skillDir) {
   return m ? (m[1].match(/^description:\s*(.+)$/m) || [])[1] || '' : '';
 }
 
-/** 轻量词干化（只压常用后缀，英文语料够用） */
+/** 轻量词干化（只压常用后缀；保护 s 结尾实义词 analysis/focus/status/class 等） */
 function stem(w) {
-  return w
+  let r = w
     .replace(/isation$/i, 'ize')
     .replace(/izations?$/i, 'ize')
     .replace(/ers$/i, 'er')
     .replace(/ing$/i, '')
     .replace(/ed$/i, '')
-    .replace(/es$/i, 'e')
-    .replace(/s$/i, '');
+    .replace(/es$/i, 'e');
+  if (r.length > 4 && !/(ss|us|is)$/.test(r)) r = r.replace(/s$/, '');
+  return r;
 }
 
 /** 分词：小写字母数字词 + 4-gram 字符片（缓解近义/形态差异） */
 function tokenize(text) {
-  const words = (text.toLowerCase().match(/[a-z0-9]+/g) || [])
-    .map(stem)
-    .filter(t => t.length > 2 && !STOPWORDS.has(t));
+  const words = [];
+  for (const raw of (text.toLowerCase().match(/[a-z0-9]+/g) || [])) {
+    if (raw.length <= 2 || STOPWORDS.has(raw)) continue; // 停用词在词干化前过滤，避免 does→doe 漏网
+    const s = stem(raw);
+    if (s.length > 2 && !STOPWORDS.has(s)) words.push(s);
+  }
   const shingles = new Set();
   for (const w of words) {
     if (w.length >= 4) for (let i = 0; i <= w.length - 4; i++) shingles.add(w.slice(i, i + 4));
@@ -89,7 +93,13 @@ function main() {
   let minRank1 = 75;
   let verbose = false;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--min-rank1') minRank1 = Number(args[++i]);
+    if (args[i] === '--min-rank1') {
+      minRank1 = Number(args[++i]);
+      if (!Number.isFinite(minRank1) || minRank1 < 0 || minRank1 > 100) {
+        console.error('[run-evals] --min-rank1 需要 0-100 的数字门禁（收到: ' + args[i] + '）');
+        process.exit(2);
+      }
+    }
     else if (args[i] === '--verbose') verbose = true;
     else { console.error('未知参数: ' + args[i]); process.exit(2); }
   }
@@ -116,15 +126,15 @@ function main() {
   const idf = t => Math.log((N + 1) / ((df[t] || 0) + 1)) + 1;
   const vectors = {};
   for (const s of skills) {
-    const tf = {};
+    const tf = Object.create(null);
     for (const t of [...docs[s].words, ...docs[s].shingles]) tf[t] = (tf[t] || 0) + 1;
-    vectors[s] = { tf, len: docs[s].words.length };
+    vectors[s] = { tf };
   }
 
   function vectorFor(tok) {
-    const tf = {};
+    const tf = Object.create(null);
     for (const t of [...tok.words, ...tok.shingles]) tf[t] = (tf[t] || 0) + 1;
-    return { tf, len: tok.words.length };
+    return { tf };
   }
   function cosine(a, b) {
     let dot = 0, na = 0, nb = 0;
@@ -145,9 +155,9 @@ function main() {
   }
 
   // ---- 断言
-  // 硬门禁（CI 阻塞）：①negative 错误排第一（危险路由 bug）②rank-1 率低于门禁。
-  // 诊断输出（不阻塞）：positive 未进 top_k、owner 未排前——多为 description 词表缺口（上游 #351 同类），
-  // 作为已知债跟踪，不卡本包后续 PR；补 description 词表后自然收敛。
+  // 硬门禁（CI 阻塞）：①negative 错误排第一（危险路由 bug）②positive 排 >8（灾难性误路由，rank-1 平均会被稀释）③rank-1 率低于门禁。
+  // 诊断输出（不阻塞）：positive 未进 top_k 但 rank ≤8、owner 未排前——多为 description 词表缺口（上游 #351 同类），
+  // 作为已知债跟踪；补 description 词表后自然收敛。
   const issues = [];
   const warnings = [];
   let posTotal = 0, posRank1 = 0;
@@ -158,7 +168,11 @@ function main() {
       if (rank === 1) posRank1++;
       const topK = p.top_k || 3;
       if (rank > topK) {
-        warnings.push(`positive ${c.skill_name}: 「${p.prompt}」排第 ${rank}（要求 ≤${topK}，第一名 ${top.s}）`);
+        if (rank > 8) {
+          issues.push(`positive ${c.skill_name}: 「${p.prompt}」排第 ${rank}（要求 ≤${topK}，第一名 ${top.s}）——灾难性误路由`);
+        } else {
+          warnings.push(`positive ${c.skill_name}: 「${p.prompt}」排第 ${rank}（要求 ≤${topK}，第一名 ${top.s}）`);
+        }
       } else if (verbose) {
         console.log(`  ok positive ${c.skill_name}: 排第 ${rank}/${topK}`);
       }

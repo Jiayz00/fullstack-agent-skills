@@ -119,13 +119,13 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 - **收敛 = 某轮问题清零**（无未决 Critical/HIGH/确认缺口）→ 标完成
 - **方向失效（连续 2 轮问题未下降 / 修复引入回归 / 同问题 reopen ≥2）** → 触发方向诊断 + 自动策略调整：换 implementer 角色/模型、拆小任务、补 spec（契约见 `references/review-convergence.md`）；方向调整后仍失效 → 停止派发，你自己裁决每个 open finding：
   - reviewer 错了/可争议 → 记账 parked + 理由
-  - 真实但不阻塞下游 → 记账 parked（deferred，须用户知悉）
+  - 真实但不阻塞下游 → 记账 parked（deferred，**须用户显式豁免（记 `waived_by` 证据）或移交大审查复检轮裁决**；不能仅"知悉"就放行）
   - **真实且承重**（下游依赖它/暴露计划缺陷）→ **STOP，报告 BLOCKED 给用户**
 - 每轮记账：`Task <N>: fix round <R> (<X> addressed, <Y> open ...)`
 
 ### 4.5 完成
 
-验收干净（或所有 open finding 已 parked）→ 记账 `Task <N>: complete (commits <base>..<head>, review clean)`，标 todo 完成，继续下一个。
+验收干净（或所有 open finding 已 parked **且已用户豁免或已移交大审查裁决**）→ 记账 `Task <N>: complete (commits <base>..<head>, review clean)`，标 todo 完成，继续下一个。
 
 **主代理自己不要动手修**：协调者改代码既污染上下文又跳过 review。
 

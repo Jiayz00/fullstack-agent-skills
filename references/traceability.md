@@ -35,6 +35,8 @@
 
 ## 二、P7 全量登记契约
 
+> **P7 命名**：本契约的 P7 是"登记步骤号"，与 BuildRail `shared/file-ops.md` 的 P1-P9 步骤号体系**不同**；技能内引用一律写成 `references/traceability.md` 的 P7 以区分，勿与 file-ops 步骤号混淆。
+
 写/改以下**任何**文档后，同步登记 `.buildrail/index.md` 对应行：
 
 | 文档 | writer | 登记动作 |
@@ -56,11 +58,11 @@
 - auto_decisions / 审查豁免 / 未决 tradeoff（历史遗留）→ 决策记录 append 一行。
 - 写 `.buildrail/index.md` 若不存在，先创建其目录与文件（`.buildrail/` 通常已由 state.json 初始化存在）。
 
-## 三、`state.json` 扩展（机器可读镜像）
+## 三、`state.json` 扩展（可选机器镜像）
 
-- `artifacts` 增加 `review` / `verify` / `log` 指针（指向本轮审查报告、验证证据、运行日志）。
-- 新增 `documents[]`：镜像 index.md 路由表（机器可读，供 `/br-status` 渲染）。
-- **单一权威 = `state.json` 的 `documents[]`**；`.buildrail/index.md` 是它的**派生渲染导出**（人类可读视图）。两处都写，以 `documents[]` 为准；不一致时以 `documents[]` 回填 index.md。
+- `artifacts` 可增加 `review` / `verify` / `log` 指针（指向本轮审查报告、验证证据、运行日志）。
+- 新增 `documents[]`：**可选**镜像 index.md 路由表（机器可读，供 `/br-status` 渲染）。
+- **单一权威 = `.buildrail/index.md`**（所有 writer skill 的 P7 登记都写它，与真实写入方向一致）；`state.json documents[]` 是可选镜像，不承诺回填——两者不一致时以 index.md 为准（下次登记时按 index.md 覆盖镜像）。`/br-status` 溯源视图以 index.md 为主。
 
 ## 四、发布快照（CHANGELOG）
 

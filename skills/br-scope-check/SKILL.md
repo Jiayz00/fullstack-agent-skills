@@ -287,7 +287,7 @@ LOW: 0
   "auto": true
 }
 ```
-这是 `/br-status` 渲染"我替你自动做的决策"清单的数据来源。**不写进 state，用户就看不到全自动模式到底替他决定了什么。**
+这是 `/br-status` 渲染"我替你自动做的决策"清单的数据来源。**不写进 state，用户就看不到全自动模式到底替他决定了什么。** 决策（含用户显式豁免）同时按 `references/traceability.md` **P7** 登记 `.buildrail/index.md` 决策记录节（type=decision）。
 
 处理完成后，输出**一次**汇总通知（不是每个问题一次）：
 

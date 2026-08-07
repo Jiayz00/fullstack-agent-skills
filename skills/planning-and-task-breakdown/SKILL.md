@@ -138,7 +138,7 @@ Before implementation starts, run a conflict self-check against the existing pro
 - **Package-level consistency** (when the change is to a skills/tools package): unique skill names, config-variant sync (all routing variants contain the reference; the pure config file stays untouched), test assertions and skill counts, CHANGELOG/docs/license sync
 - **Reasonableness:** scope/complexity/timing vs the dependency graph, self-consistency of acceptance criteria and Not Doing
 
-Run it multi-round, multi-role, multi-angle, **up to 5 rounds** (round-robin perspectives: engineering → architecture → design system → package maintainer → adversarial), fixing Critical/High after each round. Unresolved issues after round 5 are recorded as tradeoffs in the plan — they don't block implementation but must be visible.
+Run it multi-round, multi-role, multi-angle (**no round cap**, round-robin perspectives: engineering → architecture → design system → package maintainer → adversarial), fixing Critical/High after each round until convergence (**HIGH=0**). Unresolved conflicts must be escalated to the user or explicitly waived (`waived` evidence) — **no auto-recorded tradeoffs**. Convergence & failure-signal contract: `references/review-convergence.md`.
 
 ## Task Sizing Guidelines
 
@@ -180,8 +180,8 @@ Create the `tasks/` directory if it does not exist. These paths are the conventi
 - [Key decision 2 and rationale]
 
 ## Conflict Review Result
-[Filled by the conflict review before implementation — check the plan against the existing project: architecture conflicts, breaking existing functionality, naming/symbol clashes, data model/API contract mismatches, dependency/config conflicts, reinventing existing wheels; plus package-level consistency (unique skill names, config-variant sync, test assertions, CHANGELOG/docs/license sync). Run multi-round, multi-role, multi-angle (up to 5 rounds); fix Critical/High before implementation, record the rest as tradeoffs.]
-- [ ] [Conflict 1]: [resolved / tradeoff]
+[Filled by the conflict review before implementation — check the plan against the existing project: architecture conflicts, breaking existing functionality, naming/symbol clashes, data model/API contract mismatches, dependency/config conflicts, reinventing existing wheels; plus package-level consistency (unique skill names, config-variant sync, test assertions, CHANGELOG/docs/license sync). Run multi-round, multi-role, multi-angle (**no round cap**) until convergence (HIGH=0); fix Critical/High before implementation; unresolved conflicts must be escalated to the user or explicitly waived (`waived` evidence) — no auto-recorded tradeoffs.]
+- [ ] [Conflict 1]: [resolved / escalated / waived]
 
 ## Task List
 
@@ -251,7 +251,7 @@ Before starting implementation, confirm:
 - [ ] Task dependencies are identified and ordered correctly
 - [ ] No task touches more than ~5 files (L kept only with an explicit reason)
 - [ ] Checkpoints exist between major phases
-- [ ] **Conflict Review Result is filled** (plan vs existing project; Critical/High resolved, the rest recorded as tradeoffs) — note this built-in self-check is a degraded form (same-agent self-review); escalate complex changes to real multi-role review with subagents (the `br-scope-check` methodology)
+- [ ] **Conflict Review Result is filled** (plan vs existing project; Critical/High resolved, unresolved escalated or explicitly waived — no auto-recorded tradeoffs) — note this built-in self-check is a degraded form (same-agent self-review); escalate complex changes to real multi-role review with subagents (the `br-scope-check` methodology)
 - [ ] The human has reviewed and approved the plan
 
 ## See Also

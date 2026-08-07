@@ -28,7 +28,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 - PLAN（任务拆分）→ `planning-and-task-breakdown`
 - BUILD（实现）→ `incremental-implementation` + `test-driven-development`；设计 UI 时用 `frontend-ui-engineering`；设计 API/边界用 `api-and-interface-design`；框架决策用 `source-driven-development`；执行已拆计划且存在可独立子任务时用 `subagent-delegation`（模型按规则自主决定是否派发子代理；先按 `subagent-delegation` 决策，不派发时回退 `incremental-implementation` 逐块执行）；写代码前用 `yagni-decision-ladder` 过最小化决策阶梯（轻量常驻见下）
 - VERIFY（验证）→ `browser-testing-with-devtools`、`debugging-and-error-recovery`
-- REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`（多轮复检，无上限，零问题才 pass）；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单：诚实文案/伪 chrome/token 纪律/结构轮换）
+- REVIEW（审查）→ `code-review-and-quality`、`security-and-hardening`、`performance-optimization`（多轮复检，无上限，零问题才 pass，收敛判据见 `references/review-convergence.md`）；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单：诚实文案/伪 chrome/token 纪律/结构轮换）
 - SHIP（交付）→ `shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`documentation-and-adrs`
 
 ## 轻量常驻：最小化决策阶梯
@@ -68,7 +68,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 | 技能内引用 | 实际位置 |
 |---|---|
-| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`） | 本机配置目录下的 `references/`（安装器已复制） |
+| `references/*.md`（addyosmani 7 清单 + 吸收自 Hallmark/Impeccable 的 `anti-slop-checklist.md`、`macrostructures.md`；另含本包自研 `review-convergence.md`、`traceability.md`） | 本机配置目录下的 `references/`（安装器已复制） |
 | ux-ui 的 `tokens/`、`CLAUDE.md`、`scripts/`、`components/`、`design-systems/`、`taste/` 等 | 本机配置目录下的 `vendor/ux-ui-agent-skills/`（安装时从 GitHub 拉取） |
 | BuildRail 的 `shared/file-ops.md`、`shared/state-schema.md`、`shared/two-paths.md` | 安装**不包含** `shared/` 目录，按其契约描述内联解释执行，不要去找文件 |
 | superpowers 的方法论 skill | 本机配置目录下的 `vendor/superpowers/skills/`（已被吸收进 `subagent-delegation` 技能，仅深度参考，不作为独立活跃技能） |

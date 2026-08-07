@@ -85,7 +85,7 @@ argument-hint: [可选：补充说明]
 
 **执行时**：
 - 读取经 scope-check 审查过的最新设计文档
-- 如果文档末尾有 scope-check 结果，关注 HIGH 问题和 tradeoff（权衡取舍）
+- 如果文档末尾有 scope-check 结果，关注 HIGH 问题（未决项按升级/显式豁免处理；"tradeoff" 字样仅历史旧数据兼容）
 - 按 br-task-breakdown 的流程：扫描项目 → 拆分任务 → 标注依赖 → 自检 → 写计划
 
 **计划文件写入**：`.buildrail/plans/YYYY-MM-DD-<topic>-plan.md`

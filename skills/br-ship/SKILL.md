@@ -17,6 +17,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
   - `global_check` 存在且含失败项 → **禁止发布**（硬门禁），提示先修复全量验证失败
   - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有未决非-NIT 问题（含任何 Critical/High/Medium/Low）未修或未豁免
   - `review.verdict === "pass"` 但 `review.unresolved` 非空且未逐条 `waived=true` → **禁止发布**，提示先取得用户显式豁免（把用户原话写入 `waived[].waived_by`，证据链，防模型自标豁免）
+  - `review.waived` 中任一豁免项 `waived_by` 为空/占位 → **禁止发布**，提示补录用户原话（豁免必须用户显式拍板并留证）
 - 发布完成：`run.status: "completed"`、`run.updated_at`
 
 ## 门禁规则（verdict 二态 + 豁免）
@@ -34,7 +35,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 2. 提交代码（仅当用户明确同意）
 3. 推送代码到远程仓库（仅当用户明确同意）
 
-> **CHANGELOG / 溯源快照。** BuildRail 默认不假设用户维护变更日志，也不强制创建。但若用户在仓库启用了溯源登记（`references/traceability.md` 的 P7），br-ship 在发布时把本次文档链路与决策摘要快照进 CHANGELOG 对应条目（Keep a Changelog 格式，只写 `[Unreleased]` 或新版本条目，不改历史）。否则只管 commit + push。
+> **CHANGELOG / 溯源快照。** BuildRail 默认不假设用户维护变更日志，也不强制创建。**启用判据**：项目根存在 `.buildrail/index.md`（溯源登记已启用）即视为启用。启用时 br-ship 在发布前把本次文档链路与决策摘要快照进 CHANGELOG 对应条目（Keep a Changelog 格式，只写 `[Unreleased]` 或新版本条目，不改历史）；**若仓库无 `CHANGELOG.md`，不擅自创建**——跳过快照，在汇报中告知用户"已跳过溯源快照（无 CHANGELOG）"。未启用溯源登记 → 只管 commit + push，不碰 CHANGELOG。
 
 ## 第零步：汇报本次改动并请求确认（人工把关门控，human-in-the-loop）
 
