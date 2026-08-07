@@ -156,7 +156,7 @@ codex plugin marketplace add ./fullstack-agent-skills
 | 阶段 | 触发条件 | 技能 |
 |---|---|---|
 | DEFINE | 新项目/功能/模糊需求 | `spec-driven-development`；需求含糊先 `interview-me` / `idea-refine`；**改前端/UI 且需求含糊先 `frontend-requirement-interview`**（现状盘点+十维澄清）；方案文档编写用**增强模板**（现状盘点/技术栈/数据接口边界/影响范围逐文件/冲突风险预分析，见 3.7） |
-| PLAN | 有 spec 需拆任务 | `planning-and-task-breakdown`（增强任务模板：前置条件/验证命令/影响冲突/风险回滚）；**方案/计划产出后、动手实现前先过冲突审查**（多轮多角色多角度 ≤5 轮，见 3.7） |
+| PLAN | 有 spec 需拆任务 | `planning-and-task-breakdown`（增强任务模板：前置条件/验证命令/影响冲突/风险回滚）；**方案/计划产出后、动手实现前先过冲突审查**（多轮多角色多角度无上限，收敛才 APPROVED，见 3.7） |
 | BUILD | 实现 | `incremental-implementation` + `test-driven-development`；UI 用 `frontend-ui-engineering`；API 用 `api-and-interface-design`；框架决策用 `source-driven-development` |
 | VERIFY | 测试/调试 | `browser-testing-with-devtools`、`debugging-and-error-recovery` |
 | REVIEW | 合并前 | `code-review-and-quality`、`security-and-hardening`、`performance-optimization`；审查 UI/设计产物时用 `design-review`（含 `references/anti-slop-checklist.md` 反 AI 味清单） |
@@ -236,24 +236,24 @@ ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能�
 
 **更细致的执行计划模板**（`br-task-breakdown` / `planning-and-task-breakdown` 已增强）：每任务含 前置条件/现状、验证命令（写死具体命令）、影响与冲突说明（break 谁）、风险/回滚；计划头部含「冲突审查结果」回填区。
 
-**冲突审查（多轮多角色多角度，≤5 轮）**：`br-scope-check` 已增强为 18 维检查——
+**冲突审查（多轮多角色多角度，无上限，收敛才通过）**：`br-scope-check` 已增强为 18 维检查——
 - 基础质量 6 项（复用/最小变更集/复杂度/技术选型/完整性/Not Doing 一致性）
 - 代码级冲突 6 维（架构模式/现有功能破坏/命名符号/数据模型与API契约/依赖配置/重复造轮子）
 - 包级一致性 4 维（技能名唯一/config 多变体同步/测试断言与技能数/文档-CHANGELOG-licenses 同步）
 - 合理性 2 维（范围复杂度时序/方案自洽）
 
-审查按**多轮多角色多角度**执行：第 1 轮工程实现（第二步全量 18 维）→ 第 2-4 轮架构/设计系统/包维护者 → 第 5 轮对抗全组复查（默认必须执行）；有子代理能力时每轮角色视角**派独立 read-only 子代理**（不传主代理结论），无子代理则降级顺序执行并标注。**提前通过**仅当第 4 轮包维护者视角 HIGH=0 时允许（标注"对抗复查未执行"）；第 5 轮未决记 tradeoff 不阻塞。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。`/br-plan` 已把"审方案文档 + 审执行计划"编为标准步骤。
+审查按**多轮多角色多角度**执行：第 1 轮工程实现（第二步全量 18 维）→ 后续轮架构/设计系统/包维护者 → **对抗全组复查（全 18 维）必须至少执行一次**；有子代理能力时每轮角色视角**派独立 read-only 子代理**（不传主代理结论），无子代理则降级顺序执行并标注。**收敛 = 某轮 HIGH=0** 才 APPROVED；未决 Critical/High 不再自动记 tradeoff，升级用户或用户显式豁免（收敛与失效自适应契约见 `references/review-convergence.md`）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。`/br-plan` 已把"审方案文档 + 审执行计划"编为标准步骤。
 
-### 3.8 代码审查多轮循环（复检轮，≤5 轮）
+### 3.8 代码审查多轮循环（复检轮，无上限，零问题才 pass）
 
-合并前的代码审查按**复检轮**循环，不再单轮一次放行：
+合并前的代码审查按**复检轮**循环，直到**零非-NIT 问题**才 `pass`（无固定轮数上限）：
 
-- **任务级 review（`/run` 内）**：每个任务验收通过后做一次代码质量 review（子代理优先/降级自查标注）；**Critical/High 当场修**（修后重验 + 重派 reviewer 复检，返工 ≤2 轮独立预算）；Medium/Low 记入 `review.issues[]` 账本；豁免门控（`<100 行且 ≤1 文件且非核心业务且非配置`，实现后按实际 diff 判定）。
-- **大审查复检轮（`/br-review`）**：第 1 轮五轴全量 + 合并任务级问题 → 问题汇总表 + 根因分析 → 修 Critical/High → fresh-context 复检；第 2-5 轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）。
-- **verdict 四态**：`pass`（干净）/ `conditional`（有记账 Medium/Low）/ `conditional_with_debt`（路径 A 第 5 轮非安全类 High 转 debt，需用户显式豁免）/ `block`（**任何 Critical（含功能损坏）** 或路径 A 第 5 轮安全类 High 或路径 B 第 5 轮仍有 C/H）。
-- **问题账本**：`review.issues[]` 单一权威（稳定 id、去重键去 line、fixed 由下一轮独立复检翻转、修复必须带 fix_evidence）；debt 独立数组，下次运行复查旧 debt。
+- **任务级 review（`/run` 内）**：每个任务验收通过后做一次代码质量 review（子代理优先/降级自查标注）；**Critical/High 当场修**（修后重验 + 重派 reviewer 复检）；Medium/Low 记入 `review.issues[]` 账本；豁免门控（`<100 行且 ≤1 文件且非核心业务且非配置`，实现后按实际 diff 判定）。
+- **大审查复检轮（`/br-review`）**：第 1 轮五轴全量 + 合并任务级问题 → 问题汇总表 + 根因分析 → 修复 → fresh-context 复检；后续轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）。连续多轮未收敛触发方向诊断与自动策略调整（切 persona、重定 BASE、回退换方案、回 spec 修订，见 `references/review-convergence.md`）。
+- **verdict 二态**：`pass`（零非-NIT 问题）/ `block`（有未决非-NIT 问题）；不再有 `conditional`/`conditional_with_debt`/`debt`；未决问题唯一出口 = 用户显式豁免（`waived` 证据链）或升级用户。
+- **问题账本**：`review.issues[]` 单一权威（稳定 id、去重键去 line、fixed 由下一轮独立复检翻转、修复必须带 fix_evidence）；豁免独立数组（`waived`），下次运行复查旧豁免。
 
-> **三个"≤5 轮"的区分**：本节的**复检轮**（代码审查，第 5 轮按严重度 block/conditional_with_debt（任何 Critical 即时 block））≠ 3.7 的**视角轮**（计划冲突审查，第 5 轮记 tradeoff 不阻塞）≠ 4.5 的**修复轮**（子代理单任务修复，第 5 轮停止派发）。
+> **三个"无轮数上限 + 收敛才放行"的区分**：本节的**复检轮**（代码审查，零非-NIT 问题才 pass）≠ 3.7 的**视角轮**（计划冲突审查，HIGH=0 才 APPROVED）≠ 4.5 的**修复轮**（子代理单任务修复，问题清零才收敛）。收敛判据与失效自适应见 `references/review-convergence.md`。
 
 ### 3.9 反 AI 味设计审查（吸收 Hallmark + Impeccable）
 

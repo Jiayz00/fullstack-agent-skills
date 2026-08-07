@@ -56,7 +56,27 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 - 实现计划：{artifacts.plan}（若已生成）
 - 审查基线：BASE = {base}（若已记录）
 
----
+### 溯源视图（.buildrail/index.md）
+
+如果 `.buildrail/index.md` 存在（已启用溯源登记，见 `references/traceability.md`），追加渲染其摘要：
+
+```markdown
+### 溯源路由（.buildrail/index.md）
+
+**文档路由**：{N} 个文档
+| type | 文件 | 状态 | 上下游 |
+|------|------|------|--------|
+| idea | .buildrail/idea/xxx.md | approved | → plan:xxx |
+| plan | .buildrail/plans/xxx.md | executing | ← idea:xxx |
+
+**运行历史**：最近 {M} 次运行（追加式）
+| run.id | command | result | 关联文档 |
+|--------|---------|--------|----------|
+
+**决策记录**：{K} 条（auto_decisions / 审查豁免）
+```
+
+> 若 index.md 缺失但 state.json 的 `documents[]` 存在 → 以 `documents[]` 为准渲染等价视图。
 
 ## 第三步：渲染审查结论与问题账本
 
@@ -65,12 +85,12 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 ```markdown
 ### 代码审查结论
 
-**verdict**：{pass=通过 / conditional=通过(含记账) / conditional_with_debt=通过(需用户豁免债务) / block=未通过}
+**verdict**：{pass=通过(零非-NIT 问题) / block=未通过(有未决非-NIT 问题)}
 **轮次**：{review.rounds} 轮
 **问题**：Critical {N} / HIGH {N} / MEDIUM {M} / LOW {L}（M/L 由 review.issues[] 现算；C/H 来自 critical_count/high_count）
 
-{若 review.unresolved 非空}：**未决问题**：{逐条列出 id + 摘要，提示升级用户/转 debt}
-{若 review.debt 非空}：**债务**：{逐条列出 id + 摘要 + waived 状态，需用户显式豁免后才可提交}
+{若 review.unresolved 非空}：**未决问题**：{逐条列出 id + 摘要，提示升级用户或待用户豁免}
+{若 review.waived 非空}：**用户豁免**：{逐条列出 id + 摘要 + waived_by，用户显式豁免后放行}
 ```
 
 ### 问题账本（{review.issues 条数} 条）
@@ -80,7 +100,7 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 | review-issue-1 | 任务级/大审查 | Critical | fixed | 密码明文传给日志 |
 | review-issue-2 | 大审查 | High | unresolved | ... |
 
-状态：`open` 待处理 / `fix_pending` 已修待复检 / `fixed` 已确认 / `parked` 搁置 / `deferred` 延期 / `unresolved` 未决。（债务不在此列，单独渲染在"债务"节，来自 `review.debt[]`。）
+状态：`open` 待处理 / `fix_pending` 已修待复检 / `fixed` 已确认 / `parked` 搁置 / `deferred` 延期 / `unresolved` 未决。（豁免不在此列，单独渲染在"用户豁免"节，来自 `review.waived[]`。）
 
 > 渲染端对缺失字段容错（显示"—"不崩溃，见异常处理）。
 ```

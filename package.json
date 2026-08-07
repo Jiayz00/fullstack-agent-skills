@@ -7,12 +7,18 @@
     "fullstack-agent-skills": "cli/install.js"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:validate": "node scripts/validate-skills.js",
+    "test:evals": "node scripts/run-evals.js"
   },
   "files": [
     "skills/",
     "commands/",
     "references/",
+    "agents/",
+    "evals/",
+    "scripts/",
+    "docs/",
     "config/",
     "cli/",
     "licenses/",

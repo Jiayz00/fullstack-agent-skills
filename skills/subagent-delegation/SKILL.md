@@ -60,7 +60,7 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 
 1. **读计划**：通读计划一次，记下上下文与全局约束。
 2. **隔离工作区**：优先用 git worktree 建隔离分支；**工具或环境不支持 worktree 时，降级为同分支顺序执行，禁止并发写**。
-3. **建进度账本（ledger）**：在 `.buildrail/sdd/<plan-name>/progress.md` 建账，首行写 `# SDD ledger — plan: <计划路径>`。**账本是上下文压缩后的恢复地图**——压缩后你的记忆不可靠，信任账本和 `git log`。没有账本的主代理在压缩后重派过整个已完成任务序列（最贵的事故）。
+3. **建进度账本（ledger）**：在 `.buildrail/sdd/<plan-name>/progress.md` 建账，首行写 `# SDD ledger — plan: <计划路径>`。**账本是上下文压缩后的恢复地图**——压缩后你的记忆不可靠，信任账本和 `git log`。没有账本的主代理在压缩后重派过整个已完成任务序列（最贵的事故）。建账后按 `references/traceability.md` **P7** 登记 `.buildrail/index.md`（type=ledger）。
 4. **建 todo**：每个任务一条 todo（opencode 用 `todowrite` 同步侧边栏；其他工具用其原生待办）。状态：pending。
 5. **冲突预扫描**：派发第一个任务前，扫一遍计划内任务间的矛盾（任务互斥、计划要求与验收规则冲突）。有则**一次性**批量抛给用户裁决，不要边执行边打断。
 
@@ -107,20 +107,21 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 - **验收标准即计划里该任务的验收标准**，逐条核对
 - Minor 问题记账本为 deferred-minor，不进入修复循环
 
-### 4.4 修复循环（最多 5 轮）
+### 4.4 修复循环（无轮数上限，收敛才停）
 
-> **术语对照**：本技能=**修复轮**（子代理单任务修复，第 5 轮停止派发）；`br-review`=**复检轮**（代码审查，第 5 轮按严重度 block/conditional_with_debt（任何 Critical 即时 block））；`br-scope-check`=**视角轮**（计划冲突审查，第 5 轮记 tradeoff 不阻塞）。三处"上限 5 轮"语义不同，勿串用。
+> **术语对照**：本技能=**修复轮**（子代理单任务修复，问题清零才收敛）；`br-review`=**复检轮**（代码审查，零问题才 pass）；`br-scope-check`=**视角轮**（计划冲突审查，HIGH=0 才 APPROVED）。三处均为**无轮数上限 + 收敛才放行**，收敛与失效自适应契约见 `references/review-convergence.md`。
 
 触发：spec ❌、Critical/HIGH 问题、确认的缺口。**每个修复轮 = 1 次修复派发 + 1 次范围化复查**。
 
-- **第 1-3 轮**：resume 原 implementer，把 open findings 逐字给它（它的上下文还在）
-- **第 4-5 轮**：换一个**更强的模型**的全新 implementer，带 brief/report/findings，说明"前一个 implementer 试了 N 次，现在归你"
+- **前几轮**：resume 原 implementer，把 open findings 逐字给它（它的上下文还在）
+- **持续不收敛**：换一个**更强的模型**的全新 implementer，带 brief/report/findings，说明"前一个 implementer 试了 N 次，现在归你"
 - 每轮修复必须附：覆盖测试、运行的命令、输出
-- **第 5 轮复查仍不干净** → 停止派发，你自己裁决每个 open finding：
+- **收敛 = 某轮问题清零**（无未决 Critical/HIGH/确认缺口）→ 标完成
+- **方向失效（连续 2 轮问题未下降 / 修复引入回归 / 同问题 reopen ≥2）** → 触发方向诊断 + 自动策略调整：换 implementer 角色/模型、拆小任务、补 spec（契约见 `references/review-convergence.md`）；方向调整后仍失效 → 停止派发，你自己裁决每个 open finding：
   - reviewer 错了/可争议 → 记账 parked + 理由
-  - 真实但不阻塞下游 → 记账 parked（deferred）
+  - 真实但不阻塞下游 → 记账 parked（deferred，须用户知悉）
   - **真实且承重**（下游依赖它/暴露计划缺陷）→ **STOP，报告 BLOCKED 给用户**
-- 每轮记账：`Task <N>: fix round <R>/5 (<X> addressed, <Y> open ...)`
+- 每轮记账：`Task <N>: fix round <R> (<X> addressed, <Y> open ...)`
 
 ### 4.5 完成
 
@@ -146,7 +147,7 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 | 机械实现（1-2 文件、spec 完整、纯转录+测试） | 便宜档 |
 | 集成/判断（多文件协调、调试） | 标准档 |
 | 架构设计、终审移交前的整分支复查 | 最强档 |
-| 修复轮 4-5 升级 | 至少比原 implementer 高一档 |
+| 修复轮持续不收敛升级 | 至少比原 implementer 高一档 |
 
 > 注：终审本身由 `code-review-and-quality` 执行（本技能不拥有 REVIEW 阶段）；"整分支复查"仅指移交前的自查，不属于终审。
 
@@ -158,7 +159,7 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 
 | 工具 | 派发机制 | implementer | reviewer/explorer | 限制 |
 |------|----------|-------------|-------------------|------|
-| **opencode** | `task` 工具（`subagent_type` 参数） | `general` | `general`（review，只读约束）/ `explore`（只读调查）/ `scout`（外部依赖调研） | `subagent_type` 可经 task 工具调用的内置子代理以**官方文档为准**（自定义子代理只能 @mention、不能用 task 工具调用）；用 `permission.task` 控制可调范围 |
+| **opencode** | `task` 工具（`subagent_type` 参数） | `general` | `general`（review，只读约束）/ `explore`（只读调查）/ `scout`（外部依赖调研） | `subagent_type` 可经 task 工具调用内置子代理；本包自定义子代理（personas，已装到 `~/.config/opencode/agents/`）同样可用 `task` 工具以 `subagent_type` 调用，可调范围以**官方文档**与 `permission.task` 为准 |
 | **Claude Code** | `Task` 工具（`subagent_type` 参数） | `general-purpose` | `explore` / `plan`（只读） | 内置 6 种 subagent_type；**子代理天然不能再派子代理**（防递归，与本技能一致） |
 | **Gemini CLI** | 子代理注册为主代理的 tools，主代理自动判断委派，或 `@agent` 显式调用 | 自定义或内置子代理 | 只读子代理 | 子代理能力随版本变化大（Gemini CLI 正被 Antigravity 接管），**以官方文档为准** |
 | **Codex** | 在项目指令中配置使用子代理，或会话内直接请求子代理 | 配置的子代理 | 配置的子代理 | 能力细节以官方文档为准（实现时二次核实） |

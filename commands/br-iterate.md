@@ -63,7 +63,7 @@ argument-hint: <改动描述>
 ## 阶段 3：轻量审查与 QA
 
 小改动默认跳过重度架构审查，但存在以下例外：
-- 如果改动后（Diff）发现实际修改范围比预期大，调用 `/br-review` 做一次代码审查。**iterate 路径降级为单轮审查（单轮模式）**（不进入 ≤5 轮复检循环），聚焦本次改动 diff。
+- 如果改动后（Diff）发现实际修改范围比预期大，调用 `/br-review` 做一次代码审查。**iterate 路径降级为单轮审查（单轮模式）**（不进入复检轮循环），聚焦本次改动 diff。
 - 如果改动涉及用户界面 (UI) 的样式或文案调整，调用 `/br-verify` (扮演 QA) 根据上下文核对一遍。
   - **涉及前端时**，按 `references/accessibility-checklist.md` 核对键盘导航、屏幕阅读器、对比度、ARIA 等基本项。重点关注：纯图标按钮的 `aria-label`、表单字段的 `<label>` 关联、焦点轮廓是否被移除。
 
@@ -87,4 +87,4 @@ argument-hint: <改动描述>
 
 后续维护：发现 bug 用 `/br-bugfix`，再做新功能用 `/br-full-dev`（全自动）或 `/idea`（分步）。
 
-**运行结束写 state.json**：`run.status: completed`、`run.updated_at`、`global_check` 全量验证结果（阶段 2 第 3 步的 `npm test` / `pytest` 等结果）。
+**运行结束写 state.json**：`run.status: completed`、`run.updated_at`、`global_check` 全量验证结果（阶段 2 第 3 步的 `npm test` / `pytest` 等结果）。并按 `references/traceability.md` **P7** 在 `.buildrail/index.md` 运行历史 append 一行。

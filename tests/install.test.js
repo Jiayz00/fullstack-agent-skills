@@ -84,10 +84,46 @@ test('global 安装: opencode 技能/命令/引用/规则/配置齐全', () => {
 
   assert.strictEqual(fs.readdirSync(skills).length, EXPECTED_SKILL_COUNT, `${EXPECTED_SKILL_COUNT} skills`);
   assert.strictEqual(fs.readdirSync(commands).filter(f => f.endsWith('.md')).length, 13, '13 commands');
-  assert.strictEqual(fs.readdirSync(refs).length, 9, '9 references');
+  assert.strictEqual(fs.readdirSync(refs).length, 11, '11 references');
   assert.ok(fs.readFileSync(agentsMd, 'utf8').includes(inst.MARK_START), '规则已写入');
   const cfg = JSON.parse(fs.readFileSync(config, 'utf8'));
   assert.ok(cfg.permission.external_directory['~/.config/opencode/**'] === 'allow', 'permission 已合并');
+});
+
+test('global 安装: opencode personas 复制并注入 subagent+read-only frontmatter', () => {
+  const agents = mkAgents();
+  const opts = { dryRun: false, scope: 'global', prefix: tmpRoot, noVendor: true };
+  inst.installForAgent('opencode', opts);
+
+  const agentsDir = path.join(tmpRoot, '.config/opencode/agents');
+  const files = fs.readdirSync(agentsDir).filter(f => f.endsWith('.md'));
+  assert.strictEqual(files.length, 4, '4 个 persona');
+  for (const f of files) {
+    const content = fs.readFileSync(path.join(agentsDir, f), 'utf8');
+    assert.ok(content.includes('mode: subagent'), `${f} 应注入 mode: subagent`);
+    assert.ok(content.includes('permission:'), `${f} 应注入 permission（read-only）`);
+  }
+});
+
+test('global 安装: claude personas 原样复制（不注入 opencode frontmatter）', () => {
+  const agents = mkAgents();
+  const opts = { dryRun: false, scope: 'global', prefix: tmpRoot, noVendor: true };
+  inst.installForAgent('claude-code', opts);
+
+  const agentsDir = path.join(tmpRoot, '.claude/agents');
+  const files = fs.readdirSync(agentsDir).filter(f => f.endsWith('.md'));
+  assert.strictEqual(files.length, 4, '4 个 persona');
+  const sample = fs.readFileSync(path.join(agentsDir, 'code-reviewer.md'), 'utf8');
+  assert.ok(!sample.includes('mode: subagent'), 'claude persona 不应注入 opencode frontmatter');
+  assert.ok(sample.includes('name: code-reviewer'), '应保留原 frontmatter');
+});
+
+test('global 安装: dry-run 不写 personas', () => {
+  const agents = mkAgents();
+  const prefix = path.join(tmpRoot, 'dryrun');
+  const opts = { dryRun: true, scope: 'global', prefix, noVendor: true };
+  inst.installForAgent('opencode', opts);
+  assert.ok(!fs.existsSync(path.join(prefix, '.config/opencode/agents')), 'dry-run 不应创建 agents 目录');
 });
 
 test('global 重装: 幂等（不重复追加规则、覆盖技能）', () => {

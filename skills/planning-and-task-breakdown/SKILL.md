@@ -163,6 +163,8 @@ If a task is L-sized (5-8 files), it should be broken into smaller tasks by defa
 - **Plan document:** Save the implementation plan to `tasks/plan.md`.
 - **Task list:** Save the checklist-style task list to `tasks/todo.md`.
 
+> **Traceability:** after writing, register both in `.buildrail/index.md` per `references/traceability.md` **P7** (type=plan / tasklist).
+
 Create the `tasks/` directory if it does not exist. These paths are the convention expected by the `/build` command and other downstream tooling.
 
 ## Plan Document Template
