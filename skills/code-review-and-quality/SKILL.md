@@ -184,7 +184,7 @@ Label every comment with its severity so the author knows what's required vs opt
 | **HIGH** | Must fix | Clear defect, contract violation, breaks existing functionality |
 | **MEDIUM** | Should fix | Unhandled edge case, perf concern, poor readability |
 | **LOW** | Nice-to-have / cosmetic | Style preference, small improvement |
-| **NIT** | Informational | Formatting detail; not counted in verdict |
+| **NIT** | Must fix | Formatting detail; counted in verdict, blocks exit |
 
 > **Unified 5-level severity** across the package (yaml enum uses lowercase: `critical/high/medium/low/nit`). Legacy mapping: `(no prefix) required → HIGH`, `Optional/Consider → MEDIUM`, `FYI → LOW`, `Nit → NIT`.
 
@@ -232,13 +232,13 @@ Flag any issues as Critical, HIGH, MEDIUM, LOW, or NIT.
 
 ## Multi-Round Review Loop（复检轮，无上限，收敛才放行）
 
-This is the canonical review loop for the whole-branch / final review, aligned with `br-review` (BuildRail). Use it when a change is non-trivial and correctness matters. No fixed round cap: the loop repeats until **zero non-NIT issues** (convergence), with failure-signal detection and automatic strategy adjustment per `references/review-convergence.md`.
+This is the canonical review loop for the whole-branch / final review, aligned with `br-review` (BuildRail). Use it when a change is non-trivial and correctness matters. No fixed round cap: the loop repeats until **two consecutive full rounds with zero issues across all severities (including NIT)** (convergence), with failure-signal detection and automatic strategy adjustment per `references/review-convergence.md`.
 
 - **Round 1 (initial)**: five-axis review of the base-after diff that is **not yet covered by a clean task review** + merge the task-level `review.issues[]` ledger (including `subagent-delegation`'s deferred/parked list — adjudicate: fix / record / allow, **do not re-review already-clean tasks**) → issue summary table (`id | source | severity | file | summary | root_cause | status`) + root-cause analysis → fix → re-review with a fresh-context reviewer.
 - **Later rounds (re-review)**: scope = prior-round findings + the fix's diff (independent five-axis scan, not confirm-only) + callers/dependents regression + full test re-run. **Never pass the orchestrator's conclusions (CLAIM) to the re-reviewer.**
 - **Convergence monitoring**: if net open issues do not drop for 2 consecutive rounds, a fix introduces a regression, the same issue is reopened ≥2 times, or the same root-cause class recurs for 3 rounds → **pause and run direction diagnosis + automatic strategy adjustment** (switch persona per `docs/agents.md`, re-anchor BASE, revert to a different implementation, or revisit the spec). If it still fails to converge after adjustment → escalate to the user with a direction-diagnosis report.
 - **Re-reviewer**: prefer an independent read-only subagent per round; where personas are available dispatch by root-cause (`docs/agents.md` mapping: security→security-auditor, performance→web-performance-auditor, coverage/tests→test-engineer, else→code-reviewer); without subagents, degrade to role-switch self-review and label it "degraded review (no isolated context)".
-- **Verdict (binary)**: **zero non-NIT issues → `pass`**; any unresolved non-NIT issue → not pass (keep fixing/re-reviewing, escalate, or require explicit user waiver recorded as `waived` + `waived_by`). **Any Critical escalates immediately; security-class High and any Critical cannot be auto-waived.** No `conditional` / `conditional_with_debt` / `debt`.
+- **Verdict (binary)**: **two consecutive full rounds with zero issues (all severities) → `pass`**; any unresolved issue → not pass (keep fixing/re-reviewing, escalate, or require explicit user waiver recorded as `waived` + `waived_by`). **Any Critical escalates immediately; security-class High and any Critical cannot be auto-waived.** No `conditional` / `conditional_with_debt` / `debt`.
 - **Ledger**: one authoritative issue array (`review.issues[]`) with stable `id`; status `open/fix_pending/fixed/parked/deferred/unresolved`; `fixed` is flipped only by the next independent re-review; fixes must carry `fix_evidence` (re-verification command + output).
 
 > **Boundary with `subagent-delegation`**: that skill owns the per-task implementation fix loop (no round cap, convergence-based, its own ledger). This loop is the whole-branch final review — it consumes `subagent-delegation`'s deferred/parked list as round-1 input (adjudicate: fix / record-as-unresolved — must be fixed, escalated, or explicitly waived; **no auto-allow**) rather than re-reviewing already-clean tasks. Terminology: subagent-delegation = **修复轮**; this loop = **复检轮**; `br-scope-check` = **视角轮** (plan conflict review). All three are **cap-free + converge-to-release**.
@@ -403,6 +403,7 @@ After review is complete:
 
 - [ ] All Critical issues are resolved
 - [ ] All HIGH changes are resolved or explicitly deferred with justification
+- [ ] All MEDIUM/LOW/NIT issues are resolved
 - [ ] Tests pass
 - [ ] Build succeeds
 - [ ] The verification story is documented (what changed, how it was verified)

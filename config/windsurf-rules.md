@@ -20,7 +20,7 @@ Windsurf 无原生 skills 发现机制，本包将核心路由规则作为全局
 
 **轻量常驻：改前端/UI 前先做十维澄清**——改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须澄清后动手（`/br-*` 显式命令除外：读代码确认现状→按范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍+数据/交互/文案澄清→产出需求清单逐项确认），明确后按状态进入下游：风格已定→apply-aesthetic/redesign；目标不清→spec-driven-development；范围已明→frontend-ui-engineering。技能：`frontend-requirement-interview`。
 
-**轻量常驻：方案/计划产出后、动手实现前先过冲突审查**——方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（无上限），Critical/High 修复后再动手，收敛（HIGH=0）才通过，未决冲突升级用户或显式豁免。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（降级形态：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
+**轻量常驻：方案/计划产出后、动手实现前先过冲突审查**——方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（无上限），Critical/High 修复后再动手，收敛（HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0）才通过，未决冲突升级用户或显式豁免。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（降级形态：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
 
 **轻量常驻：设计/UI 产物交稿或验收前先过反 AI 味清单**——用 `design-review` 加载 `references/anti-slop-checklist.md`（诚实文案禁编造指标/证言/logo、伪 chrome 禁手画浏览器/手机/IDE 框、token 纪律禁内联色值/字体、结构轮换见 `references/macrostructures.md`、响应式翻车项），Critical/HIGH 修复后再交。借鉴风格（用户贴截图/URL 想模仿某站）→ `image-to-code` DNA 诊断先行，拒绝模板市场。可选用 `npx impeccable detect <path>` 机器核对。
 

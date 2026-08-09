@@ -105,7 +105,7 @@ L 级任务（5+ 文件）先**自己拆小**（编排器轻量切块，非 `pla
 - 验收两票都要：**spec 合规（需求全覆盖）** + **质量（无 Critical/HIGH 未决项；"HIGH" 对应 `code-review-and-quality` 的统一 5 级严重度的 HIGH 及以上）**
 - 不给 reviewer 开放式指令（"检查所有使用处"）；不预判结论（"不要标记 X"是违规预判）；不要求重跑 implementer 已跑过的测试
 - **验收标准即计划里该任务的验收标准**，逐条核对
-- Minor 问题记账本为 deferred-minor，不进入修复循环
+- Minor/Nit 问题记账本为 deferred-minor，不进入修复循环
 
 ### 4.4 修复循环（无轮数上限，收敛才停）
 

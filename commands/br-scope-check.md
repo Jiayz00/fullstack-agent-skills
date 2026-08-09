@@ -28,7 +28,7 @@ argument-hint: [可选：补充说明]
 执行要点：
 - 先按 `shared/file-ops.md` 的 **P1** 找到最新的 APPROVED（已确认）设计/需求文档，以及 `.buildrail/plans/` 下最新的执行计划（若存在）
 - 按 18 维检查逐项执行（基础质量 6 + 代码级冲突 6 + 包级一致性 4 + 合理性 2）
-- **多轮多角色多角度审查，无轮数上限**（本技能=**视角轮**，计划冲突审查，HIGH=0 才 APPROVED，未决冲突不再自动记为 tradeoff；区别于 br-review 的**复检轮**=代码审查、subagent-delegation 的**修复轮**=子代理单任务修复。三处均为无上限+收敛才放行，见 `references/review-convergence.md`）：每轮换角色视角（工程实现→架构→设计系统→包维护者→对抗审查），有子代理能力时派发独立子代理（read-only，不传主代理结论）
+- **多轮多角色多角度审查，无轮数上限**（本技能=**视角轮**，计划冲突审查，HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0 才 APPROVED，未决冲突不再自动记为 tradeoff；区别于 br-review 的**复检轮**=代码审查、subagent-delegation 的**修复轮**=子代理单任务修复。三处均为无上限+收敛才放行，见 `references/review-convergence.md`）：每轮换角色视角（工程实现→架构→设计系统→包维护者→对抗审查），有子代理能力时派发独立子代理（read-only，不传主代理结论）
 - 对每个 HIGH 问题，单独询问用户决策
 - 每个决策写入 `.buildrail/state.json`（`auto_decisions` 数组，`auto: false`，因为是你选的）
 

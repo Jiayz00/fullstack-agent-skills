@@ -157,7 +157,7 @@ description: |
 | **HIGH** | 必须修复 | 明确缺陷、契约违背、破坏现有功能 |
 | **MEDIUM** | 应修复 | 边界未处理、性能隐患、可读性差 |
 | **LOW** | 可选 | 风格偏好、小改进 |
-| **NIT** | 仅供参考 | 格式细节，不参与 verdict 判定 |
+| **NIT** | 必须修复 | 格式细节，参与 verdict 判定 |
 
 **旧词映射**（兼容既有写法）：`(无前缀)必须修改 → HIGH`、`Critical → Critical`、`Optional/Consider → MEDIUM`、`FYI → LOW`、`Nit → NIT`。分类与汇总一律用 5 级。
 
@@ -271,7 +271,7 @@ description: |
 |----------|----------|
 | "能跑就行" | 能跑但不可读、不安全、架构有问题的代码，技术债会越滚越大。 |
 | "我自己写的我知道没问题" | 作者对自己的假设是盲目的。每个变更都值得另一双眼睛看。 |
-| "以后再清理" | 以后永远不会来。审查就是质量关卡，在合并前清理，不是合并后。**放行标准是零问题（NIT 除外）**；确有用户认可不改的问题，只能走用户显式豁免（`waived` 证据链，见返回契约），不是自动放行。 |
+| "以后再清理" | 以后永远不会来。审查就是质量关卡，在合并前清理，不是合并后。**放行标准是零问题（含 NIT，所有严重度）**；确有用户认可不改的问题，只能走用户显式豁免（`waived` 证据链，见返回契约），不是自动放行。 |
 | "AI 生成的代码应该没问题" | AI 代码需要更多审查，不是更少。它看起来很自信、很合理，但可能是错的。 |
 | "测试通过了就够了" | 测试是必要条件不是充分条件。测不出架构问题、安全漏洞和可读性。 |
 
@@ -300,7 +300,7 @@ description: |
 
 **按调用方式分流**（见 `shared/two-paths.md`）：
 
-- **被 br-full-dev 级联调用**（路径 A）：按最终 `verdict` 分流——`pass` → 输出审查报告后交还父工作流；`block` → 输出报告 + 未决非-NIT 问题列表（含豁免建议），交还父工作流升级用户。
+- **被 br-full-dev 级联调用**（路径 A）：按最终 `verdict` 分流——`pass` → 输出审查报告后交还父工作流；`block` → 输出报告 + 未决问题列表（含豁免建议），交还父工作流升级用户。
 - **被用户直接调用**（路径 B，`/br-review`）：审查报告末尾追加提示：
   > "**下一步**：审查通过可运行 `/br-ship` 发布；发现问题用 `/run` 修复或手动改后重跑 `/br-verify`。"
 
@@ -308,7 +308,7 @@ description: |
 
 ## 多轮大审查循环（复检轮，无上限，收敛才放行）
 
-大审查按**复检轮**循环，直到**零非-NIT 问题**才 `pass`。无固定轮数上限；收敛判据与方向自适应契约见 `references/review-convergence.md`（本技能为复检轮执行者，细节只在契约维护）。
+大审查按**复检轮**循环，直到**连续两轮全量审查零问题（所有严重度）**才 `pass`。无固定轮数上限；收敛判据与方向自适应契约见 `references/review-convergence.md`（本技能为复检轮执行者，细节只在契约维护）。
 
 | 轮次 | 动作 |
 |------|------|
@@ -317,11 +317,11 @@ description: |
 
 **收敛监控（无上限但防空转）**：连续 2 轮问题净数量未下降 / 修复引入回归 / 同 issue reopen ≥2 / 同根因连续 3 轮 → **触发方向诊断与自动策略调整**（切 persona、重定 BASE、回退换方案、回 spec 修订；映射见 `docs/agents.md`，契约见 `references/review-convergence.md`）。方向调整后仍失效 → 升级用户，附方向诊断报告。
 
-**放行标准 = 零问题（NIT 除外）**：某轮无任何 Critical/High/Medium/Low（NIT 可记录不阻塞）→ `pass`。任何非-NIT 未决 → 不 pass：继续修复复检，或升级用户，或用户**显式豁免**（`waived` 证据链，见返回契约）后放行。不再有 `conditional`/`conditional_with_debt`/`debt`。
+**放行标准 = 连续两轮零问题（所有严重度）**：首次某轮无任何 Critical/High/Medium/Low/NIT 后需下一轮全量确认（防止修复引入新低严重度问题），连续两轮全零 → `pass`。任何未决 → 不 pass：继续修复复检，或升级用户，或用户**显式豁免**（`waived` 证据链，见返回契约）后放行。不再有 `conditional`/`conditional_with_debt`/`debt`。
 
 **短路（前置守卫）**：成功任务的 diff 为空（全任务跳过/纯文档无代码）→ **跳过复检循环**，显式写 `verdict: pass`（无代码可审）并记录原因，直接把 skipped/遗留问题升级给用户；Diff >1000 行 → 提示拆分后再审。
 
-**单轮模式（被 bugfix/iterate 调用时）**：`br-bugfix` S3 与 `br-iterate` 阶段 3 调用本技能时，**降级为单轮审查**——聚焦本次修复/改动 diff，不进入复检轮循环；剩余任何非-NIT 问题 → `block`（无豁免语义）。判定入口：调用方在指令中注明"**单轮模式 / 单轮审查**"（br-bugfix/br-iterate 已按此措辞）。
+**单轮模式（被 bugfix/iterate 调用时）**：`br-bugfix` S3 与 `br-iterate` 阶段 3 调用本技能时，**降级为单轮审查**——聚焦本次修复/改动 diff，不进入复检轮循环；剩余任何问题 → `block`（无豁免语义）。判定入口：调用方在指令中注明"**单轮模式 / 单轮审查**"（br-bugfix/br-iterate 已按此措辞）。
 
 **复检执行者（fresh-context）**：每轮复检**必须派独立 read-only reviewer 子代理**（对抗 prompt + 审查对象 + 审查契约，不传 CLAIM）；有 persona 时按 `docs/agents.md` 根因→persona 映射派发（安全→security-auditor、性能→web-performance-auditor、覆盖/测试→test-engineer、其余→code-reviewer），无映射回落 code-reviewer；无子代理能力 → 降级为换角色视角自查（工程→架构→设计系统→包维护者→对抗），输出标注"降级复检（无子代理隔离上下文）"，**且降级复检发现的 Critical 升级用户确认，不自我确认放行**。
 
@@ -338,8 +338,8 @@ description: |
 **根因分类受控词表**（reviewer 只标分类，不追根因）：`正确性 / 可读性 / 架构 / 安全 / 性能 / 外部依赖 / 规范设计`。
 
 **终止（verdict 二态）**：
-- 某轮无任何非-NIT 问题 → `pass`
-- 有任何非-NIT 未决 → 不 pass：继续修复复检；方向调整后仍失效 → `block`（升级用户）；或用户**显式豁免**（写 `waived=true` + `waived_by` 证据）后放行
+- 连续两轮全量审查无任何问题 → `pass`
+- 有任何未决 → 不 pass：继续修复复检；方向调整后仍失效 → `block`（升级用户）；或用户**显式豁免**（写 `waived=true` + `waived_by` 证据）后放行
 - **任何 Critical（含功能损坏，不只安全类）一律即时升级**，不等待多轮；**安全类 High 与任何 Critical 不可豁免成自动放行**（豁免必须用户显式拍板并留证）
 
 > **术语区分**：本技能=**复检轮**（代码审查，零问题才 pass）；`br-scope-check`=**视角轮**（计划冲突审查，HIGH=0 才 APPROVED）；`subagent-delegation`=**修复轮**（子代理单任务修复，问题清零才收敛）。三处均为**无轮数上限 + 收敛才放行**，收敛判据与失效自适应见 `references/review-convergence.md`。
@@ -373,7 +373,7 @@ review_result:
     - id: review-issue-1
       first_round: 1
       status: fixed
-  unresolved:              # 升级用户 / 待用户豁免的 issue id 列表（任何非-NIT 未决）
+  unresolved:              # 升级用户 / 待用户豁免的 issue id 列表（任何未决）
     - review-issue-1
   waived:                  # 用户显式豁免（替代旧 debt，唯一人工放行出口）
     - id: review-issue-2
@@ -386,10 +386,10 @@ review_result:
 ```
 
 **`verdict` 二态含义**：
-- `pass`：零非-NIT 问题（NIT 可记录不阻塞），可放行发布。
-- `block`：有未决非-NIT 问题——**禁止放行**。放行出口仅两处：①用户显式豁免（写 `waived` + `waived_by` 证据）；②问题全部解决后重审通过。`/br-full-dev` 阶段 4、`/br-ship` 必须据此拦截/升级用户。
+- `pass`：连续两轮全量审查零问题（所有严重度，含 NIT），可放行发布。
+- `block`：有任何未决问题——**禁止放行**。放行出口仅两处：①用户显式豁免（写 `waived` + `waived_by` 证据）；②问题全部解决后重审通过。`/br-full-dev` 阶段 4、`/br-ship` 必须据此拦截/升级用户。
 
-**为什么需要这个契约**：`/br-full-dev` 阶段 4 要求"修复→复检轮循环（无上限），收敛（零非-NIT 问题）才 pass"；`/br-ship` 需要据此判断是否安全发布。没有结构化返回，上层只能靠自然语言前缀猜测严重度，容易漏判。这个契约让放行/拦截决策有明确的数据依据。不再有 `conditional`/`conditional_with_debt`/`debt[]`；**任何 Critical（含功能损坏）即时升级，安全类 High 与任何 Critical 不可被豁免成自动放行**（豁免必须用户显式拍板并留证）。
+**为什么需要这个契约**：`/br-full-dev` 阶段 4 要求"修复→复检轮循环（无上限），连续两轮全量审查零问题（所有严重度）才 pass"；`/br-ship` 需要据此判断是否安全发布。没有结构化返回，上层只能靠自然语言前缀猜测严重度，容易漏判。这个契约让放行/拦截决策有明确的数据依据。不再有 `conditional`/`conditional_with_debt`/`debt[]`；**任何 Critical（含功能损坏）即时升级，安全类 High 与任何 Critical 不可被豁免成自动放行**（豁免必须用户显式拍板并留证）。
 
 **与 state.json 的衔接**：上层命令把 `review_result` 整体写入 `state.json` 的 `review` 字段，`/br-status` 据此渲染审查结论，`/br-ship` 据此判断 `verdict` 是否允许发布。
 

@@ -37,7 +37,7 @@ BuildRail 命令定义在本机命令目录（`br-full-dev.md`、`br-bugfix.md`�
 
 **改前端/UI 前先做十维澄清**：改前端/UI 且需求含糊（说不出改什么/怎么改）时，必须先澄清后动手，不得跳过（`/br-*` 显式命令除外）：①读现有代码确认现状；②按十维（范围/布局/组件/风格/色彩/排版/密度/状态/响应式/无障碍）+数据/交互/文案澄清；③产出需求清单逐项确认；④明确后按状态进入下游：**风格/目标已定但范围含糊 → 澄清后进 apply-aesthetic / redesign；连目标都说不清 → 进 spec-driven-development；范围已明直接改 → frontend-ui-engineering**。技能：`frontend-requirement-interview`。**全栈/新项目含糊需求先走 interview-me，其中前端部分再走本技能，不重复触发。**
 
-**方案/计划产出后、动手实现前先过冲突审查**：方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（无上限），Critical/High 修复后再动手，收敛（HIGH=0）才通过，未决冲突升级用户或显式豁免（不再自动记 tradeoff）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（**降级形态**：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
+**方案/计划产出后、动手实现前先过冲突审查**：方案文档/执行计划产出后、开始实现前，审查方案/计划与现有项目的冲突与合理性（架构冲突/现有功能破坏/命名/契约/依赖/重复造轮子 + 包级 config/测试/文档同步），多轮多角色多角度（无上限），Critical/High 修复后再动手，收敛（HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0）才通过，未决冲突升级用户或显式豁免（不再自动记 tradeoff）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。BuildRail 流用 `br-scope-check`（有子代理能力时派独立子代理）；自动路由流用 `planning-and-task-breakdown` 内置冲突自检（**降级形态**：同主体自审，复杂改动应升级为子代理审查或 `br-scope-check` 方法论）。
 
 **设计/UI 产物交稿或验收前先过反 AI 味清单**：生成的页面/组件交稿前、或审查他人 UI 时，用 `design-review` 加载 `references/anti-slop-checklist.md`（吸收 Hallmark/Impeccable 方法论）：诚实文案（禁编造指标/证言/logo）→ 伪 chrome（禁手画浏览器/手机/IDE 框）→ token 纪律（禁内联色值/字体）→ 结构轮换（连续输出不同宏结构，见 `references/macrostructures.md`）→ 响应式翻车项。Critical/HIGH 修复后再交。借鉴风格：用户贴截图/URL 想模仿某站 → `image-to-code`（DNA 诊断先行，拒绝模板市场）。可选用 `npx impeccable detect <path>` 做机器确定性核对。
 

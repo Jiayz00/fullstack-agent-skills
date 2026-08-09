@@ -28,8 +28,8 @@ argument-hint: [可选：指定要审查的文件或 commit 范围]
 4. 分类发现（标 5 级严重度：Critical/HIGH/MEDIUM/LOW/NIT）
 5. 验证"验证"（测试、构建、手动验证是否充分）
 6. 死代码卫生检查
-7. **多轮复检循环**（无上限，收敛才放行，见 skill「多轮大审查循环」与 `references/review-convergence.md`）：第 1 轮五轴 + 合并任务级 `review.issues[]` → 汇总表 + 根因分析 → 修复 → fresh-context 复检；后续轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）；零非-NIT 问题才 pass
-8. 终止 → `verdict` 二态（pass / block）：零非-NIT 问题才 pass；未决问题升级用户或用户显式豁免（`waived` 证据链）
+7. **多轮复检循环**（无上限，收敛才放行，见 skill「多轮大审查循环」与 `references/review-convergence.md`）：第 1 轮五轴 + 合并任务级 `review.issues[]` → 汇总表 + 根因分析 → 修复 → fresh-context 复检；后续轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）；连续两轮全量审查零问题（所有严重度）才 pass
+8. 终止 → `verdict` 二态（pass / block）：连续两轮零问题才 pass；未决问题升级用户或用户显式豁免（`waived` 证据链）
 
 **安全/性能维度**按需展开对应参考文件：
 - 安全：`references/security-checklist.md`

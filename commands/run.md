@@ -144,7 +144,7 @@ argument-hint: [可选：指定从哪个任务开始，如 "从 task-003 开始"
 
 **问题分级处理**：
 - **Critical / High → 当场修**：修复 → 重新验收 → **重派 reviewer 复检该 issue 的 diff**。**同一任务 review 返工最多 2 轮**（复检仍报 C/H 计 review 轮次），不计入 3.4 的 br-debug attempts（两者独立计数）。**重验失败归 debug 事件计 attempts**：**attempts 累计 3 次且发生在 C/H 修复期** → 记 `review.issues[]`（unresolved）+ 标任务 `needs_fix`（**不回滚**，保留已修代码交大审查），不再继续 review 轮；**发生在验收期**（3.4）→ 按 3.4 skipped + 回滚处理。2 轮 review 返工后仍有 C/H → 记 unresolved + `needs_fix`，升级用户（路径 B）/ 移交大审查（路径 A）。
-- **Medium / Low → 记入 `review.issues[]`**（不修，大审查统一处理）。
+- **Medium / Low / Nit → 记入 `review.issues[]`**（不修，大审查统一处理）。
 
 **同步侧边栏（opencode）**：任务进入 `needs_fix` 时，`todowrite` 保持该任务 `in_progress`（并在描述附"待修复"）；当场修好并复检通过后按 3.5 标 `completed`。
 

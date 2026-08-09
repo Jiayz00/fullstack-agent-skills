@@ -247,18 +247,18 @@ ponytail 完整规则集仍以参考形式存在（不作为独立活跃技能�
 - 包级一致性 4 维（技能名唯一/config 多变体同步/测试断言与技能数/文档-CHANGELOG-licenses 同步）
 - 合理性 2 维（范围复杂度时序/方案自洽）
 
-审查按**多轮多角色多角度**执行：第 1 轮工程实现（第二步全量 18 维）→ 后续轮架构/设计系统/包维护者 → **对抗全组复查（全 18 维）必须至少执行一次**；有子代理能力时每轮角色视角**派独立 read-only 子代理**（不传主代理结论），无子代理则降级顺序执行并标注。**收敛 = 某轮 HIGH=0** 才 APPROVED；未决 Critical/High 不再自动记 tradeoff，升级用户或用户显式豁免（收敛与失效自适应契约见 `references/review-convergence.md`）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。`/br-plan` 已把"审方案文档 + 审执行计划"编为标准步骤。
+审查按**多轮多角色多角度**执行：第 1 轮工程实现（第二步全量 18 维）→ 后续轮架构/设计系统/包维护者 → **对抗全组复查（全 18 维）必须至少执行一次**；有子代理能力时每轮角色视角**派独立 read-only 子代理**（不传主代理结论），无子代理则降级顺序执行并标注。**收敛 = 连续两轮 HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0** 才 APPROVED；未决 Critical/High 不再自动记 tradeoff，升级用户或用户显式豁免（收敛与失效自适应契约见 `references/review-convergence.md`）。**小改动豁免**：单文件精确改动、已过 `/br-iterate` 范围门控、`/br-bugfix`、spec 已含明确任务时跳过。`/br-plan` 已把"审方案文档 + 审执行计划"编为标准步骤。
 
 ### 3.8 代码审查多轮循环（复检轮，无上限，零问题才 pass）
 
-合并前的代码审查按**复检轮**循环，直到**零非-NIT 问题**才 `pass`（无固定轮数上限）：
+合并前的代码审查按**复检轮**循环，直到**连续两轮全量审查零问题（所有严重度，含 NIT）**才 `pass`（无固定轮数上限）：
 
 - **任务级 review（`/run` 内）**：每个任务验收通过后做一次代码质量 review（子代理优先/降级自查标注）；**Critical/High 当场修**（修后重验 + 重派 reviewer 复检）；Medium/Low 记入 `review.issues[]` 账本；豁免门控（`<100 行且 ≤1 文件且非核心业务且非配置`，实现后按实际 diff 判定）。
 - **大审查复检轮（`/br-review`）**：第 1 轮五轴全量 + 合并任务级问题 → 问题汇总表 + 根因分析 → 修复 → fresh-context 复检；后续轮复检（上轮问题 + 修复 diff 独立五轴 + 调用方回归 + 全量测试重跑，不传 CLAIM）。连续多轮未收敛触发方向诊断与自动策略调整（切 persona、重定 BASE、回退换方案、回 spec 修订，见 `references/review-convergence.md`）。
-- **verdict 二态**：`pass`（零非-NIT 问题）/ `block`（有未决非-NIT 问题）；不再有 `conditional`/`conditional_with_debt`/`debt`；未决问题唯一出口 = 用户显式豁免（`waived` 证据链）或升级用户。
+- **verdict 二态**：`pass`（连续两轮零问题）/ `block`（有任何未决问题）；不再有 `conditional`/`conditional_with_debt`/`debt`；未决问题唯一出口 = 用户显式豁免（`waived` 证据链）或升级用户。
 - **问题账本**：`review.issues[]` 单一权威（稳定 id、去重键去 line、fixed 由下一轮独立复检翻转、修复必须带 fix_evidence）；豁免独立数组（`waived`），下次运行复查旧豁免。
 
-> **三个"无轮数上限 + 收敛才放行"的区分**：本节的**复检轮**（代码审查，零非-NIT 问题才 pass）≠ 3.7 的**视角轮**（计划冲突审查，HIGH=0 才 APPROVED）≠ 4.5 的**修复轮**（子代理单任务修复，问题清零才收敛）。收敛判据与失效自适应见 `references/review-convergence.md`。
+> **三个"无轮数上限 + 收敛才放行"的区分**：本节的**复检轮**（代码审查，连续两轮零问题才 pass）≠ 3.7 的**视角轮**（计划冲突审查，HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0 才 APPROVED）≠ 4.5 的**修复轮**（子代理单任务修复，问题清零才收敛）。收敛判据与失效自适应见 `references/review-convergence.md`。
 
 ### 3.9 反 AI 味设计审查（吸收 Hallmark + Impeccable）
 
