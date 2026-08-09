@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### 变更
+- **审查门限全面收紧：ALL 清零 + 连续两轮确认**：所有五级严重度（Critical/HIGH/MEDIUM/LOW/NIT）必须全零才放行，NIT 不再豁免；退出条件从"某轮零问题"改为"连续两轮全量审查零问题"（防止修复引入新低严重度问题）；视角轮收敛条件从 HIGH=0 扩展为 HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0；子代理修复轮一并记录 Nit 到 deferred-minor；task-level review 同步记录 Nit；design-review 新增审查上下文收敛引用。全仓 ~55 处同步（references/skills/commands/config/docs）。
+
 ### 新增
 - **审查纪律统一收紧（三处无上限 + 零问题才放行 + 方向失效自适应）**：新增共享契约 `references/review-convergence.md`（失效信号含净数量弹跳、方向诊断、自动策略调整、方向调整预算 ≤3、收敛才放行）；`br-review` 复检轮 / `br-scope-check` 视角轮 / `subagent-delegation` 修复轮去掉 ≤5 轮上限；verdict 四态改**二态（pass/block）**——零非-NIT 问题才 pass，删除 `conditional`/`conditional_with_debt`/`debt[]` 自动放行，未决问题唯一出口 = 用户显式豁免（`waived` 证据链）；移除 scope-check 的 tradeoff 自动放行（未决冲突收敛 HIGH=0 才 APPROVED）。全仓 ~60 处引用点同步（skills/commands/config 5 变体/docs/README）。
 - **4 个专项审查 persona**（`agents/`，上游引入）：code-reviewer / security-auditor / test-engineer / web-performance-auditor；`docs/agents.md` 写入 persona↔复检轮映射；安装器接入（opencode 注入 subagent+read-only frontmatter，claude 原样复制）。

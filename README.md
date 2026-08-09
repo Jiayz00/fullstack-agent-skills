@@ -126,7 +126,7 @@ node cli/install.js                 # 覆盖式更新（标记块幂等，不重
 ## 路由规则
 
 - **一个主路由**：addosmani 六阶段为唯一自动路由；禁止同时运行两套完整方法论
-- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）；**改前端需求含糊先澄清**由 `frontend-requirement-interview` + 常驻规则执行（现状盘点+十维澄清，明确后再动手，与 interview-me/redesign/apply-aesthetic 边界分工）；**方案/计划动手前冲突审查**由增强版 `br-scope-check` + 常驻规则执行（18 维检查 + 多轮多角色多角度无上限，收敛才 APPROVED，审方案与执行计划 vs 现有项目）；**合并前代码审查多轮复检**由 `br-review`/`code-review-and-quality` 执行（任务级 review + 大审查复检轮无上限 + verdict 二态，零非-NIT 问题才 pass，见 docs/USAGE.md 3.8）；**UI 产物交稿/验收前反 AI 味审查**由 `design-review` + 常驻规则执行（加载 `references/anti-slop-checklist.md`，吸收 Hallmark/Impeccable 方法论，见 docs/USAGE.md 3.9）
+- **显式命令**：`/br-*` 走 BuildRail；**UI 任务**走 ux-ui 设计层；**子代理委派**由模型按 `subagent-delegation` 技能自主触发（已吸收 superpowers 方法论）；**写前最小化**由 `yagni-decision-ladder` + 轻量常驻规则执行（已吸收 ponytail 方法论）；**改前端需求含糊先澄清**由 `frontend-requirement-interview` + 常驻规则执行（现状盘点+十维澄清，明确后再动手，与 interview-me/redesign/apply-aesthetic 边界分工）；**方案/计划动手前冲突审查**由增强版 `br-scope-check` + 常驻规则执行（18 维检查 + 多轮多角色多角度无上限，收敛才 APPROVED，审方案与执行计划 vs 现有项目）；**合并前代码审查多轮复检**由 `br-review`/`code-review-and-quality` 执行（任务级 review + 大审查复检轮无上限 + verdict 二态，连续两轮零问题（所有严重度）才 pass，见 docs/USAGE.md 3.8）；**UI 产物交稿/验收前反 AI 味审查**由 `design-review` + 常驻规则执行（加载 `references/anti-slop-checklist.md`，吸收 Hallmark/Impeccable 方法论，见 docs/USAGE.md 3.9）
 - 完整规则见 [config/agents-rules.md](config/agents-rules.md)
 
 ## 开发

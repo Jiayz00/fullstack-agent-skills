@@ -85,9 +85,9 @@ argument-hint: [可选：latest 查看最近一次运行的完整诊断]
 ```markdown
 ### 代码审查结论
 
-**verdict**：{pass=通过(零非-NIT 问题) / block=未通过(有未决非-NIT 问题)}
+**verdict**：{pass=通过(连续两轮零问题) / block=未通过(有任何未决问题)}
 **轮次**：{review.rounds} 轮
-**问题**：Critical {N} / HIGH {N} / MEDIUM {M} / LOW {L}（M/L 由 review.issues[] 现算；C/H 来自 critical_count/high_count）
+**问题**：Critical {N} / HIGH {N} / MEDIUM {M} / LOW {L} / NIT {N}（M/L/N 由 review.issues[] 现算；C/H 来自 critical_count/high_count）
 
 {若 review.unresolved 非空}：**未决问题**：{逐条列出 id + 摘要，提示升级用户或待用户豁免}
 {若 review.waived 非空}：**用户豁免**：{逐条列出 id + 摘要 + waived_by，用户显式豁免后放行}

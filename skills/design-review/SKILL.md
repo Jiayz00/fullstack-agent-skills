@@ -22,3 +22,7 @@ Run a structured, scored review.
 - A prioritized findings table: # · Severity (Critical → Major → Minor → Enhancement) · Finding · Recommendation. *(kit's 4-level scale, from `workflows/design-review.md`)*
 - The anti-slop checklist findings (rule id · severity · file:line · one-line fix) using the **5-level scale** Critical/HIGH/MEDIUM/LOW/NIT — honest-copy and re-drawn-chrome findings are non-negotiable before handoff. *(Two scales coexist intentionally: the 6-dimension table uses the kit's 4-level; the checklist findings use the package's 5-level. Do not merge them.)*
 - Concrete, token-referenced fixes.
+
+## Convergence in Review Context
+
+When used within a code review or full-stack review flow (via `code-review-and-quality` or `br-review`), all 5-level findings including LOW and NIT must be resolved before exit — see the convergence contract in `references/review-convergence.md`.

@@ -36,7 +36,7 @@
 
 ## persona ↔ 复检轮映射（本包集成核心）
 
-本包审查纪律：**无轮数上限 · 零问题（NIT 除外）才放行 · 方向失效自动调整**（契约见 `references/review-convergence.md`）。persona 是复检轮子代理的**角色定义**，按轮次与问题根因动态选择。
+本包审查纪律：**无轮数上限 · 零问题（所有严重度含 NIT）才放行 · 连续两轮全零确认 · 方向失效自动调整**（契约见 `references/review-convergence.md`）。persona 是复检轮子代理的**角色定义**，按轮次与问题根因动态选择。
 
 ### 映射 A：轮次 → 默认 persona
 

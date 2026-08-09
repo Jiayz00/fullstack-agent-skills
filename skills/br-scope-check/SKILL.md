@@ -27,8 +27,8 @@ description: |
 - **不写实现代码、不从头创建方案文档/执行计划**（创建属 br-office-hours / br-task-breakdown）；**可就地修订既有方案文档/执行计划以修复 HIGH**。
 - **按调用者处理 HIGH 问题。** 被 br-full-dev 级联调用（路径 A）→ 自动批量处理；被用户单独调用（`/br-scope-check`，路径 B）→ 逐条询问。判定见 `shared/two-paths.md`。
 - **不引入外部依赖。** 只基于本地文件和已有知识做判断。
-- **多轮多角色多角度，无轮数上限。** 每轮换一个角色视角审查（工程实现 → 架构 → 设计系统 → 包维护者 → 对抗审查），发现问题 → 修复方案/计划 → 下一轮换视角复检，避免"自己审自己"。收敛（某轮 HIGH=0）才 APPROVED；未决 Critical/High 必须解决，或升级用户 / 用户显式豁免——**不再有 tradeoff 自动放行**。收敛与失效自适应契约见 `references/review-convergence.md`。
-  > **术语**：本技能=**视角轮**（计划冲突审查，HIGH=0 才 APPROVED）；`br-review`=**复检轮**（代码审查，零问题才 pass）；`subagent-delegation`=**修复轮**（子代理单任务修复，问题清零才收敛）。三处均为**无轮数上限 + 收敛才放行**。
+- **多轮多角色多角度，无轮数上限。** 每轮换一个角色视角审查（工程实现 → 架构 → 设计系统 → 包维护者 → 对抗审查），发现问题 → 修复方案/计划 → 下一轮换视角复检，避免"自己审自己"。收敛（连续两轮 HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0）才 APPROVED；未决 Critical/High/Medium/Low/Nit 必须解决，或升级用户 / 用户显式豁免——**不再有 tradeoff 自动放行**。收敛与失效自适应契约见 `references/review-convergence.md`。
+  > **术语**：本技能=**视角轮**（计划冲突审查，HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0 才 APPROVED）；`br-review`=**复检轮**（代码审查，零问题才 pass）；`subagent-delegation`=**修复轮**（子代理单任务修复，问题清零才收敛）。三处均为**无轮数上限 + 收敛才放行**。
 
 ## 执行流程
 
@@ -228,13 +228,14 @@ Critical: 0
 HIGH: 2
 MEDIUM: 1
 LOW: 0
+NIT: 0
 <!-- tally-end -->
 ```
 
 - **Critical**：阻塞（安全漏洞、数据丢失、功能损坏），等同 HIGH 但优先级最高
 - **HIGH**：必须修复才能进入计划阶段/执行
 - **MEDIUM**：权衡修复，用户可以接受风险就不修
-- **LOW**：仅供参考
+- **LOW**：必须修复
 
 > **多轮 tally 约定**：每轮更新同一 `## 范围挑战结果` 节（如需审计轨迹可在节内保留历史行），最终结论以**最后一轮 tally** 为准；下游解析（如 br-task-breakdown 读 `## 范围挑战结果`）只读该节。
 
@@ -334,7 +335,7 @@ options:
 
 #### 终止条件（两种路径共用，无轮数上限）
 
-- **收敛 = 某轮 HIGH=0**（无未决 Critical/High）→ ✅ APPROVED
+- **收敛 = 连续两轮 HIGH=0 且 MEDIUM=0 且 LOW=0 且 NIT=0**（无未决 Critical/High/Medium/Low/Nit）→ ✅ APPROVED
 - **对抗全组复查（全 18 维）必须至少执行一次**，不限定具体轮次；**提前通过**仅当对抗复查已完成且某轮 HIGH=0 时允许（**结果中必须标注对抗复查执行的轮次**）
 - 未收敛：继续换视角复检；连续多轮未收敛 → 方向诊断 + 自动策略调整（见 `references/review-convergence.md`）；方向调整后仍失效 → 升级用户（附未决冲突诊断）
 - **不再有 tradeoff 自动放行**：未决 Critical/High 的唯一出口 = 用户显式豁免（记录证据）
@@ -343,7 +344,7 @@ options:
 
 检查完成后输出：
 
-> ✅ 范围挑战完成（Scope Check 完成）。共 N 轮。Critical: X, HIGH: Y, MEDIUM: Z, LOW: W。
+> ✅ 范围挑战完成（Scope Check 完成）。共 N 轮。Critical: X, HIGH: Y, MEDIUM: Z, LOW: W, NIT: V。
 > 方案文档/执行计划已更新（检查结果已追加到末尾）。
 > 审的是方案文档 → 可继续运行 `/br-task-breakdown` 生成实现计划；审的是执行计划且通过 → 可进入执行。
 

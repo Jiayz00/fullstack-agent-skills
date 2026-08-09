@@ -15,7 +15,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 - 发布前检查 `review` 字段（见下方门禁规则）：
   - `review` 缺失 **或 `review.verdict` 缺失**（未跑大审查）→ **提示"尚未通过 /br-review 代码审查，确认发布？"**（与第零步的提交确认**合并为一次询问**；此提示属**用户覆盖型软门禁**，非硬停）
   - `global_check` 存在且含失败项 → **禁止发布**（硬门禁），提示先修复全量验证失败
-  - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有未决非-NIT 问题（含任何 Critical/High/Medium/Low）未修或未豁免
+  - `review.verdict === "block"` → **禁止发布**（硬门禁），提示有任何未决问题（含 Critical/High/Medium/Low/NIT）未修或未豁免
   - `review.verdict === "pass"` 但 `review.unresolved` 非空且未逐条 `waived=true` → **禁止发布**，提示先取得用户显式豁免（把用户原话写入 `waived[].waived_by`，证据链，防模型自标豁免）
   - `review.waived` 中任一豁免项 `waived_by` 为空/占位 → **禁止发布**，提示补录用户原话（豁免必须用户显式拍板并留证）
 - 发布完成：`run.status: "completed"`、`run.updated_at`
@@ -26,7 +26,7 @@ description: 发布环节。提交并推送已审查通过的代码（需用户�
 |---|---|
 | `review` 缺失 或 `review.verdict` 缺失 | 提示"尚未通过 /br-review"，询问确认 |
 | `global_check` 有失败项 | 禁止发布，先修复全量验证 |
-| `pass` 且无未决非-NIT 问题 | 放行 |
+| `pass` 且无未决问题 | 放行 |
 | `block` 但用户对全部未决问题显式豁免（`waived[].waived=true`） | 放行（附豁免列表） |
 | `block` 且存在未豁免未决问题 | 禁止发布，升级用户 |
 
